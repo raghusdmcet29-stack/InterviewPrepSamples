@@ -15,7 +15,7 @@ enum class Event { Message, Timeout, Error };
 
 class Receiver {
 public:
-    Receiver() {
+    explicit Receiver(const std::string& name) : myName(name) {
         sock = socket(AF_INET, SOCK_DGRAM, 0);
         if (sock == INVALID_SOCKET) return;
         
@@ -64,10 +64,16 @@ public:
             return Event::Message;
         }
         
+        std::string name = text.substr(8);
+        
+        // Ignore our own announcements
+        if (name == myName) {
+            return Event::Message;
+        }
+        
         char ipText[INET_ADDRSTRLEN];
         inet_ntop(AF_INET, &from.sin_addr, ipText, sizeof(ipText));
         std::string address = ipText;
-        std::string name = text.substr(8);
         
         // Print only when the device is new, or when its name has changed
         auto found = devices.find(address);
@@ -81,6 +87,7 @@ public:
     
 private:
     SOCKET sock = INVALID_SOCKET;
+    std::string myName;
     std::map<std::string, std::string> devices;  // address -> name
 };
 

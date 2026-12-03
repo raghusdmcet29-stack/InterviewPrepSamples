@@ -9,6 +9,7 @@
 #define Sender_h
 #pragma once
 #include "platform.h"
+#include <chrono>
 
 class Sender {
 public:
@@ -40,13 +41,23 @@ public:
                                    0,
                                    reinterpret_cast<sockaddr*>(&destination),
                                    sizeof(destination));
+        lastSent = std::chrono::steady_clock::now();
         return sent >= 0;
+    }
+    
+    // Announce only if 2 seconds have passed since the last announcement
+    void announceIfDue() {
+        auto now = std::chrono::steady_clock::now();
+        if (now - lastSent >= std::chrono::seconds(2)) {
+            announce();
+        }
     }
     
 private:
     SOCKET sock = INVALID_SOCKET;
     std::string myName;
     sockaddr_in destination{};
+    std::chrono::steady_clock::time_point lastSent{};  // starts at the beginning of time, so the first check announces
 };
 
 #endif /* Sender_h */

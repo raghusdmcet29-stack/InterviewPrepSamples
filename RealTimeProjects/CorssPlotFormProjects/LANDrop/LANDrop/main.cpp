@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
     std::string myName = (argc > 1) ? argv[1] : "Unknown";
     
     Sender sender(myName);
-    Receiver receiver;
+    Receiver receiver(myName);
     
     if (!sender.isReady() || !receiver.isReady()) {
         std::cout << "Setup failed\n";
@@ -32,11 +32,10 @@ int main(int argc, char* argv[]) {
     sender.announce();
     
     while (true) {
+        sender.announceIfDue();   // checks the clock on every round
         Event e = receiver.waitOnce();
         
-        if (e == Event::Timeout) {
-            sender.announce();
-        }else if (e == Event::Error) {
+        if (e == Event::Error) {
             std::cout << "Receive error\n";
             return 1;
         }
