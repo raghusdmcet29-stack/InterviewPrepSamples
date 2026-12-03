@@ -9,6 +9,7 @@
 #define Receiver_h
 #pragma once
 #include "platform.h"
+#include <map>
 
 enum class Event { Message, Timeout, Error };
 
@@ -58,17 +59,29 @@ public:
         }
         
         std::string text(buffer, got);
-        
-        if (text.rfind("LANDrop|", 0) == 0) {
-            char ip[INET_ADDRSTRLEN];
-            inet_ntop(AF_INET, &from.sin_addr, ip, sizeof(ip));
-            std::cout << "Found device: " << text.substr(8) << " at " << ip << "\n";
+        // Ignore anything that isn't a LANDrop announcement
+        if (text.rfind("LANDrop|", 0) != 0) {
+            return Event::Message;
         }
+        
+        char ipText[INET_ADDRSTRLEN];
+        inet_ntop(AF_INET, &from.sin_addr, ipText, sizeof(ipText));
+        std::string address = ipText;
+        std::string name = text.substr(8);
+        
+        // Print only when the device is new, or when its name has changed
+        auto found = devices.find(address);
+        if (found == devices.end() || found->second != name) {
+            devices[address] = name;
+            std::cout << "Found device: " << name << " at " << address << "\n";
+        }
+
         return Event::Message;
     }
     
 private:
     SOCKET sock = INVALID_SOCKET;
+    std::map<std::string, std::string> devices;  // address -> name
 };
 
 #endif /* Receiver_h */
