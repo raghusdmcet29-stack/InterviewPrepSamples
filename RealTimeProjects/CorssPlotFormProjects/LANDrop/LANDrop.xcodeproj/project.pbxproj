@@ -25,6 +25,9 @@
 /* Begin PBXFileReference section */
 		D754AFAA30C12FE500A82C84 /* LANDrop */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = LANDrop; sourceTree = BUILT_PRODUCTS_DIR; };
 		D754AFAD30C12FE500A82C84 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
+		D754AFB430C162BA00A82C84 /* platform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = platform.h; sourceTree = "<group>"; };
+		D754AFB530C162D600A82C84 /* Sender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Sender.h; sourceTree = "<group>"; };
+		D754AFB630C162EA00A82C84 /* Receiver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Receiver.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,6 +61,9 @@
 			isa = PBXGroup;
 			children = (
 				D754AFAD30C12FE500A82C84 /* main.cpp */,
+				D754AFB430C162BA00A82C84 /* platform.h */,
+				D754AFB530C162D600A82C84 /* Sender.h */,
+				D754AFB630C162EA00A82C84 /* Receiver.h */,
 			);
 			path = LANDrop;
 			sourceTree = "<group>";
