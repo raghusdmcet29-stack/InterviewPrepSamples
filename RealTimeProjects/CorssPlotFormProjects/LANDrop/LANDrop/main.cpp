@@ -18,8 +18,7 @@ int main(int argc, char* argv[]) {
     }
 #endif
     
-    std::string myName = (argc > 1) ? argv[1] : "Unknown";
-    
+    std::string myName =  getDeviceName();
     Sender sender(myName);
     Receiver receiver(myName);
     
