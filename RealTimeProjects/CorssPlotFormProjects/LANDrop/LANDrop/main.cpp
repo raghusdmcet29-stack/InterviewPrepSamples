@@ -37,8 +37,8 @@ int main(int argc, char* argv[]) {
                 std::cout << "Connect failed\n";
                 return 1;
             }
-            link.sendText("hello over TCP from " + getOSName());
-            std::cout << "Sent\n";
+            link.sendText(readClipboardText());
+            std::cout << "Sent clipboard\n";
             link.disconnect();
             return 0;
         }
