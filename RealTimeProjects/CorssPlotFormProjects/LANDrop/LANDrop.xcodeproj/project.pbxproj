@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D73C871830C2887C0030D44D /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D73C871730C2887B0030D44D /* IOKit.framework */; };
+		D73C871A30C288860030D44D /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D73C871930C288850030D44D /* CoreFoundation.framework */; };
 		D754AFAE30C12FE500A82C84 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D754AFAD30C12FE500A82C84 /* main.cpp */; };
 /* End PBXBuildFile section */
 
@@ -23,6 +25,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D73C871730C2887B0030D44D /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		D73C871930C288850030D44D /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = System/Library/Frameworks/CoreFoundation.framework; sourceTree = SDKROOT; };
+		D73C871B30C2B4520030D44D /* TcpLink.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TcpLink.h; sourceTree = "<group>"; };
 		D754AFAA30C12FE500A82C84 /* LANDrop */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = LANDrop; sourceTree = BUILT_PRODUCTS_DIR; };
 		D754AFAD30C12FE500A82C84 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
 		D754AFB430C162BA00A82C84 /* platform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = platform.h; sourceTree = "<group>"; };
@@ -35,17 +40,29 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D73C871A30C288860030D44D /* CoreFoundation.framework in Frameworks */,
+				D73C871830C2887C0030D44D /* IOKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D73C871630C2887B0030D44D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D73C871930C288850030D44D /* CoreFoundation.framework */,
+				D73C871730C2887B0030D44D /* IOKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		D754AFA130C12FE500A82C84 = {
 			isa = PBXGroup;
 			children = (
 				D754AFAC30C12FE500A82C84 /* LANDrop */,
 				D754AFAB30C12FE500A82C84 /* Products */,
+				D73C871630C2887B0030D44D /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -64,6 +81,7 @@
 				D754AFB430C162BA00A82C84 /* platform.h */,
 				D754AFB530C162D600A82C84 /* Sender.h */,
 				D754AFB630C162EA00A82C84 /* Receiver.h */,
+				D73C871B30C2B4520030D44D /* TcpLink.h */,
 			);
 			path = LANDrop;
 			sourceTree = "<group>";
