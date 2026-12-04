@@ -9,35 +9,35 @@
 #include "Sender.h"
 #include "Receiver.h"
 
-int main(int argc, char* argv[]) {
-#ifdef _WIN32
-    WSADATA wsa;
-    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
-        std::cout << "WSAStartup failed\n";
+int main() {
+    if (!initPlatform()) {
+        std::cout << "Network startup failed\n";
         return 1;
     }
-#endif
-    
-    std::string myName =  getDeviceName();
+
+    std::string myName = getDeviceName();
     Sender sender(myName);
     Receiver receiver(myName);
-    
+
     if (!sender.isReady() || !receiver.isReady()) {
         std::cout << "Setup failed\n";
         return 1;
     }
-    
+
     std::cout << "Running as " << myName << ", listening on port 9999\n";
+    std::cout << "Clipboard before: " << readClipboardText() << std::endl;
+
+    bool ok = writeClipboardText("hello from " + getOSName());
+    std::cout << "Clipboard write: " << (ok ? "OK" : "FAILED") << std::endl;
+
     sender.announce();
-    
     while (true) {
-        sender.announceIfDue();   // checks the clock on every round
+        sender.announceIfDue();
         Event e = receiver.waitOnce();
-        
+
         if (e == Event::Error) {
             std::cout << "Receive error\n";
             return 1;
         }
     }
-    
 }
