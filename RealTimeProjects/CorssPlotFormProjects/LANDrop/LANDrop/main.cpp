@@ -31,18 +31,24 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
             std::cout << "Connected. Waiting for clipboard text...\n";
+
+            ClipboardWatcher watcher;
             while (true) {
                 std::string text = link.receiveText();
                 if (text.empty()) {
                     std::cout << "Connection closed\n";
                     break;
                 }
-                std::cout << "Received: " << text << "\n";
+                if (!writeClipboardText(text)) {
+                    std::cout << "Clipboard write failed\n";
+                    continue;
+                }
+                watcher.ignore(text);   // mark as ours so it isn't sent back
+                std::cout << "Wrote to clipboard: " << text << "\n";
             }
             link.disconnect();
             return 0;
         }
-
         if (mode == "watch-client" && argc > 2) {
             if (!link.connectTo(argv[2])) {
                 std::cout << "Connect failed\n";
