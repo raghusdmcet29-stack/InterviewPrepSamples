@@ -9,6 +9,9 @@
 #include "Sender.h"
 #include "Receiver.h"
 #include "TcpLink.h"
+#include <chrono>
+#include <thread>
+#include "ClipboardWatcher.h"
 
 int main(int argc, char* argv[]) {
     if (!initPlatform()) {
@@ -20,6 +23,42 @@ int main(int argc, char* argv[]) {
     if (argc > 1) {
         std::string mode = argv[1];
         TcpLink link;
+        
+        if (mode == "watch-server") {
+            std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
+            if (!link.listenAndAccept()) {
+                std::cout << "Accept failed\n";
+                return 1;
+            }
+            std::cout << "Connected. Waiting for clipboard text...\n";
+            while (true) {
+                std::string text = link.receiveText();
+                if (text.empty()) {
+                    std::cout << "Connection closed\n";
+                    break;
+                }
+                std::cout << "Received: " << text << "\n";
+            }
+            link.disconnect();
+            return 0;
+        }
+
+        if (mode == "watch-client" && argc > 2) {
+            if (!link.connectTo(argv[2])) {
+                std::cout << "Connect failed\n";
+                return 1;
+            }
+            std::cout << "Connected. Copy text on this machine to send it.\n";
+            ClipboardWatcher watcher;
+            while (true) {
+                std::string text;
+                if (watcher.changed(text)) {
+                    link.sendText(text);
+                    std::cout << "Sent: " << text << "\n";
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            }
+        }
 
         if (mode == "server") {
             std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";

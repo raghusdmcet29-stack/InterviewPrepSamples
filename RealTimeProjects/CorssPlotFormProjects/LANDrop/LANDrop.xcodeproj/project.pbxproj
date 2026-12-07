@@ -28,6 +28,7 @@
 		D73C871730C2887B0030D44D /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 		D73C871930C288850030D44D /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = System/Library/Frameworks/CoreFoundation.framework; sourceTree = SDKROOT; };
 		D73C871B30C2B4520030D44D /* TcpLink.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TcpLink.h; sourceTree = "<group>"; };
+		D73C871C30C2BE930030D44D /* ClipboardWatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ClipboardWatcher.h; sourceTree = "<group>"; };
 		D754AFAA30C12FE500A82C84 /* LANDrop */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = LANDrop; sourceTree = BUILT_PRODUCTS_DIR; };
 		D754AFAD30C12FE500A82C84 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
 		D754AFB430C162BA00A82C84 /* platform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = platform.h; sourceTree = "<group>"; };
@@ -82,6 +83,7 @@
 				D754AFB530C162D600A82C84 /* Sender.h */,
 				D754AFB630C162EA00A82C84 /* Receiver.h */,
 				D73C871B30C2B4520030D44D /* TcpLink.h */,
+				D73C871C30C2BE930030D44D /* ClipboardWatcher.h */,
 			);
 			path = LANDrop;
 			sourceTree = "<group>";
