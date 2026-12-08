@@ -25,26 +25,32 @@ int main(int argc, char* argv[]) {
     if (argc > 1) {
         std::string mode = argv[1];
         TcpLink link;
-
+        
         if (mode == "watch-both") {
+            
+            while(true){
+            
             if (argc > 2) {
                 if (!link.connectTo(argv[2])) {
-                    std::cout << "Connect failed\n";
-                    return 1;
+                    std::cout << "Connect failed, retrying in 2 seconds...\n";
+                    link.disconnect();
+                    std::this_thread::sleep_for(std::chrono::seconds(2));
+                    continue;
                 }
             } else {
                 std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
                 if (!link.listenAndAccept()) {
-                    std::cout << "Accept failed\n";
-                    return 1;
+                    std::cout << "Accept failed, listening again...\n";
+                    link.disconnect();
+                    continue;
                 }
             }
             std::cout << "Connected. Copy text on either machine.\n";
-
+            
             ClipboardWatcher watcher;
             std::mutex watcherLock;
             std::atomic<bool> connected(true);
-
+            
             // Receive thread
             std::thread receiver([&]() {
                 while (true) {
@@ -65,7 +71,7 @@ int main(int argc, char* argv[]) {
                     }
                 }
             });
-
+            
             // Main loop: runs until the connection closes
             while (connected) {
                 std::string text;
@@ -80,12 +86,12 @@ int main(int argc, char* argv[]) {
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
             }
-
+            
             receiver.join();
             link.disconnect();
-            std::cout << "Exited\n";
-            return 0;
+           std::cout << "Session ended. Waiting to reconnect...\n\n";
         }
+    }
 
         if (mode == "watch-server") {
             std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
