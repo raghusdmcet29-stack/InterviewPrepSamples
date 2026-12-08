@@ -11,6 +11,8 @@
 #include "TcpLink.h"
 #include <chrono>
 #include <thread>
+#include <mutex>
+#include <atomic>
 #include "ClipboardWatcher.h"
 
 int main(int argc, char* argv[]) {
@@ -19,11 +21,72 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // TCP test mode: "server" on the Mac, "client <ip>" on Windows
+    // TCP test modes
     if (argc > 1) {
         std::string mode = argv[1];
         TcpLink link;
-        
+
+        if (mode == "watch-both") {
+            if (argc > 2) {
+                if (!link.connectTo(argv[2])) {
+                    std::cout << "Connect failed\n";
+                    return 1;
+                }
+            } else {
+                std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
+                if (!link.listenAndAccept()) {
+                    std::cout << "Accept failed\n";
+                    return 1;
+                }
+            }
+            std::cout << "Connected. Copy text on either machine.\n";
+
+            ClipboardWatcher watcher;
+            std::mutex watcherLock;
+            std::atomic<bool> connected(true);
+
+            // Receive thread
+            std::thread receiver([&]() {
+                while (true) {
+                    std::string text = link.receiveText();
+                    if (text.empty()) {
+                        std::cout << "Connection closed\n";
+                        connected = false;
+                        return;
+                    }
+                    {
+                        std::lock_guard<std::mutex> lock(watcherLock);
+                        watcher.ignore(text);
+                    }
+                    if (writeClipboardText(text)) {
+                        std::cout << "Received: " << text << "\n";
+                    } else {
+                        std::cout << "Clipboard write failed\n";
+                    }
+                }
+            });
+
+            // Main loop: runs until the connection closes
+            while (connected) {
+                std::string text;
+                bool changed = false;
+                {
+                    std::lock_guard<std::mutex> lock(watcherLock);
+                    changed = watcher.changed(text);
+                }
+                if (changed) {
+                    link.sendText(text);
+                    std::cout << "Sent: " << text << "\n";
+                }
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            }
+
+            receiver.join();
+            link.disconnect();
+            std::cout << "Exited\n";
+            return 0;
+        }
+
         if (mode == "watch-server") {
             std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
             if (!link.listenAndAccept()) {
@@ -49,6 +112,7 @@ int main(int argc, char* argv[]) {
             link.disconnect();
             return 0;
         }
+
         if (mode == "watch-client" && argc > 2) {
             if (!link.connectTo(argv[2])) {
                 std::cout << "Connect failed\n";
