@@ -46,17 +46,44 @@ public:
 
         return connect(conn_, (sockaddr*)&addr, sizeof(addr)) == 0;
     }
-
+    // Each message is sent as a 4-byte length, then the bytes
     bool sendText(const std::string& text) {
-            auto sent = send(conn_, text.c_str(), text.size(), 0);
-            return sent >= 0 && (size_t)sent == text.size();
+        uint32_t lenNet = htonl((uint32_t)text.size());
+        return sendAll(&lenNet, sizeof(lenNet)) && sendAll(text.data(), text.size());
+    }
+    // Keeps sending until every byte has gone out
+    bool sendAll(const void* data, size_t size) {
+        const char* p = static_cast<const char*>(data);
+        size_t sent = 0;
+        while (sent < size) {
+            auto n = send(conn_, p + sent, (int)(size - sent), 0);
+            if (n <= 0) return false;
+            sent += (size_t)n;
         }
-
-        std::string receiveText() {
-            char buf[512] = {0};
-            auto n = recv(conn_, buf, sizeof(buf) - 1, 0);
-            return n > 0 ? std::string(buf, (size_t)n) : std::string();
+        return true;
+    }
+    // Reads one complete message. Returns "" when the connection closes.
+    std::string receiveText() {
+        uint32_t lenNet = 0;
+        if (!recvAll(&lenNet, sizeof(lenNet))) return std::string();
+        
+        uint32_t len = ntohl(lenNet);
+        std::string text(len, '\0');
+        if (len > 0 && !recvAll(&text[0], len)) return std::string();
+        return text;
+    }
+    
+    // Keeps reading until exactly 'size' bytes have arrived
+    bool recvAll(void* data, size_t size) {
+        char* p = static_cast<char*>(data);
+        size_t got = 0;
+        while (got < size) {
+            auto n = recv(conn_, p + got, (int)(size - got), 0);
+            if (n <= 0) return false;
+            got += (size_t)n;
         }
+        return true;
+    }
 
     void disconnect() {
         if (conn_ != INVALID_SOCKET) close_socket(conn_);
