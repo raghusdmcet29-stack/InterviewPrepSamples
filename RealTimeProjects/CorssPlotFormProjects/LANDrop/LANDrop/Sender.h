@@ -53,6 +53,10 @@ public:
         }
     }
     
+    static std::string makeFileHeader(const std::string& name, long long size) {
+        return "FILE " + name + " " + std::to_string(size) + "\n";
+    }
+    
 private:
     SOCKET sock = INVALID_SOCKET;
     std::string myName;

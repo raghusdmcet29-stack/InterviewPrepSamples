@@ -9,6 +9,8 @@
 #define TcpLink_h
 
 #include "platform.h"
+#include <fstream>
+#include <sstream>
 
 class TcpLink {
 public:
@@ -51,6 +53,26 @@ public:
         uint32_t lenNet = htonl((uint32_t)text.size());
         return sendAll(&lenNet, sizeof(lenNet)) && sendAll(text.data(), text.size());
     }
+    
+    // Sends a header line as raw bytes (no length prefix)
+    bool sendHeader(const std::string& header) {
+        return sendAll(header.data(), header.size());
+    }
+    
+    // Sends one file: header line first, then the exact file bytes
+    bool sendFile(const std::string& path, const std::string& name) {
+        std::ifstream in(path, std::ios::binary | std::ios::ate);
+        if (!in) return false;
+        
+        long long size = (long long)in.tellg();
+        in.seekg(0);
+        
+        if (!sendHeader(Sender::makeFileHeader(name, size))) return false;
+        
+        std::string buffer(size, '\0');
+        if (size > 0 && !in.read(&buffer[0], size)) return false;
+        return sendAll(buffer.data(), buffer.size());
+    }
     // Keeps sending until every byte has gone out
     bool sendAll(const void* data, size_t size) {
         const char* p = static_cast<const char*>(data);
@@ -71,6 +93,31 @@ public:
         std::string text(len, '\0');
         if (len > 0 && !recvAll(&text[0], len)) return std::string();
         return text;
+    }
+    
+    
+    // Receives one file: reads the header, then exactly 'size' bytes, and saves them in saveDir
+    bool receiveFile(const std::string& saveDir, std::string& receivedName) {
+        std::string header;
+        char c;
+        while (recvAll(&c, 1) && c != '\n') {
+            header += c;
+        }
+
+        std::istringstream in(header);
+        std::string tag;
+        long long size = 0;
+        in >> tag >> receivedName >> size;
+        if (tag != "FILE" || size < 0) return false;
+
+        std::string body(size, '\0');
+        if (size > 0 && !recvAll(&body[0], (size_t)size)) return false;
+
+        std::string outPath = saveDir + "/" + receivedName;
+        std::ofstream out(outPath, std::ios::binary);
+        if (!out) return false;
+        out.write(body.data(), body.size());
+        return out.good();
     }
     
     // Keeps reading until exactly 'size' bytes have arrived

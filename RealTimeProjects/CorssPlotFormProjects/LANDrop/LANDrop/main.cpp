@@ -13,6 +13,7 @@
 #include <thread>
 #include <mutex>
 #include <atomic>
+#include <sstream>
 #include "ClipboardWatcher.h"
 
 int main(int argc, char* argv[]) {
@@ -20,6 +21,42 @@ int main(int argc, char* argv[]) {
         std::cout << "Network startup failed\n";
         return 1;
     }
+    
+    // File drop modes
+    if (argc > 2 && std::string(argv[1]) == "file-recv") {
+        std::string saveDir = argv[2];
+        TcpLink link;
+        if (!link.listenAndAccept()) {
+            std::cout << "Accept failed\n";
+            return 1;
+        }
+        std::string name;
+        if (!link.receiveFile(saveDir, name)) {
+            std::cout << "Receive failed\n";
+            return 1;
+        }
+        std::cout << "Saved " << saveDir << "/" << name << "\n";
+        link.disconnect();
+        return 0;
+    }
+
+    if (argc > 3 && std::string(argv[1]) == "file-send") {
+        std::string path = argv[3];
+        std::string name = path.substr(path.find_last_of("/\\") + 1);
+        TcpLink link;
+        if (!link.connectTo(argv[2])) {
+            std::cout << "Connect failed\n";
+            return 1;
+        }
+        if (!link.sendFile(path, name)) {
+            std::cout << "Send failed: " << path << "\n";
+            return 1;
+        }
+        std::cout << "Sent " << name << "\n";
+        link.disconnect();
+        return 0;
+    }
+
 
     // TCP test modes
     if (argc > 1) {
