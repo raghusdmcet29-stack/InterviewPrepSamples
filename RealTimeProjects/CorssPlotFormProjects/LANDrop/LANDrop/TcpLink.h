@@ -11,6 +11,7 @@
 #include "platform.h"
 #include <fstream>
 #include <sstream>
+#include <string>
 
 class TcpLink {
 public:
@@ -103,16 +104,29 @@ public:
         while (recvAll(&c, 1) && c != '\n') {
             header += c;
         }
+        
+        // Header format: "FILE <name> <size>". The name may contain spaces,
+        // so the size is taken from the end of the line
+        
 
-        std::istringstream in(header);
-        std::string tag;
+        const std::string prefix = "FILE ";
+        if (header.compare(0, prefix.size(), prefix) != 0) return false;
+        
+        size_t lastSpace = header.rfind(' ');
+        if (lastSpace == std::string::npos || lastSpace <= prefix.size()) return false;
+        
+        receivedName = header.substr(prefix.size(), lastSpace - prefix.size());
         long long size = 0;
-        in >> tag >> receivedName >> size;
-        if (tag != "FILE" || size < 0) return false;
-
+        try {
+            size = std::stoll(header.substr(lastSpace + 1));
+        }catch (...) {
+            return false;
+        }
+        if (receivedName.empty() || size < 0) return false;
+        
         std::string body(size, '\0');
         if (size > 0 && !recvAll(&body[0], (size_t)size)) return false;
-
+        
         std::string outPath = saveDir + "/" + receivedName;
         std::ofstream out(outPath, std::ios::binary);
         if (!out) return false;
