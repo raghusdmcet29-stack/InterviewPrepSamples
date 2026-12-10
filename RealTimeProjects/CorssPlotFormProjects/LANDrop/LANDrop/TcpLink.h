@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <cstdio>
 
 class TcpLink {
 public:
@@ -132,8 +133,10 @@ public:
         }
         if (receivedName.empty() || size < 0) return false;
         
-        std::string outPath = saveDir + "/" + receivedName;
-        std::ofstream out(outPath, std::ios::binary);
+        std::string finalPath = saveDir + "/" + receivedName;
+        std::string partPath = finalPath + ".part";
+        
+        std::ofstream out(partPath, std::ios::binary);
         if (!out) return false;
         
         // chunk wise write
@@ -144,11 +147,22 @@ public:
         while (remaining > 0) {
             size_t want = (size_t)std::min<long long>(remaining, (long long)CHUNK);
             if (!recvAll(buffer.data(), want)) {
+                out.close();
+                std::remove(partPath.c_str());
                 return false;
             }
             out.write(buffer.data(), (std::streamsize)want);
-            if (!out.good()) return false;
+            if (!out.good()){
+                out.close();
+                std::remove(partPath.c_str());
+                return false;
+            }
             remaining -= (long long)want;
+        }
+        out.close();
+        if (std::rename(partPath.c_str(), finalPath.c_str()) != 0) {
+            std::remove(partPath.c_str());
+            return false;
         }
         return true;
     }
