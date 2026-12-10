@@ -14,12 +14,29 @@
 #include <mutex>
 #include <atomic>
 #include <sstream>
+#include <chrono>
+#include <ctime>
 #include "ClipboardWatcher.h"
+
+// Takes one screenshot into folder, with a unique name made from the time in milliseconds
+bool captureScreen(const std::string& folder) {
+    auto now = std::chrono::system_clock::now();
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+    std::string path = folder + "/frame_" + std::to_string(ms) + ".png";
+    std::string cmd = "screencapture -x \"" + path + "\"";
+    std::cout << "Saving " << path << "\n";
+    return std::system(cmd.c_str()) == 0;
+}
 
 int main(int argc, char* argv[]) {
     if (!initPlatform()) {
         std::cout << "Network startup failed\n";
         return 1;
+    }
+    
+    if (argc > 1 && std::string(argv[1]) == "capture-test") {
+        std::cout << (captureScreen("/Users/anussha/Desktop/images") ? "Captured\n" : "Capture failed\n");
+        return 0;
     }
     
     // File drop modes
