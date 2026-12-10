@@ -12,6 +12,8 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
+#include <algorithm>
 
 class TcpLink {
 public:
@@ -32,7 +34,6 @@ public:
 
         if (bind(listener_, (sockaddr*)&addr, sizeof(addr)) != 0) return false;
         if (listen(listener_, 1) != 0) return false;
-
         conn_ = accept(listener_, nullptr, nullptr);
         return conn_ != INVALID_SOCKET;
     }
@@ -69,10 +70,19 @@ public:
         in.seekg(0);
         
         if (!sendHeader(Sender::makeFileHeader(name, size))) return false;
-        
-        std::string buffer(size, '\0');
-        if (size > 0 && !in.read(&buffer[0], size)) return false;
-        return sendAll(buffer.data(), buffer.size());
+        // chunk wise transfer
+        const size_t CHUNK = 64 * 1024;
+        std::vector<char> buffer(CHUNK);
+        long long remaining = size;
+        long long sentTotal = 0;
+        while (remaining > 0) {
+            size_t want = (size_t)std::min<long long>(remaining, (long long)CHUNK);
+            if (!in.read(buffer.data(), (std::streamsize)want)) return false;
+            if (!sendAll(buffer.data(), want)) return false;
+            remaining -= (long long)want;
+            sentTotal += (long long)want;
+        }
+        return true;
     }
     // Keeps sending until every byte has gone out
     bool sendAll(const void* data, size_t size) {
@@ -104,11 +114,9 @@ public:
         while (recvAll(&c, 1) && c != '\n') {
             header += c;
         }
-        
         // Header format: "FILE <name> <size>". The name may contain spaces,
         // so the size is taken from the end of the line
         
-
         const std::string prefix = "FILE ";
         if (header.compare(0, prefix.size(), prefix) != 0) return false;
         
@@ -124,14 +132,25 @@ public:
         }
         if (receivedName.empty() || size < 0) return false;
         
-        std::string body(size, '\0');
-        if (size > 0 && !recvAll(&body[0], (size_t)size)) return false;
-        
         std::string outPath = saveDir + "/" + receivedName;
         std::ofstream out(outPath, std::ios::binary);
         if (!out) return false;
-        out.write(body.data(), body.size());
-        return out.good();
+        
+        // chunk wise write
+        const size_t CHUNK = 64 * 1024;
+        std::vector<char> buffer(CHUNK);
+        long long remaining = size;
+        
+        while (remaining > 0) {
+            size_t want = (size_t)std::min<long long>(remaining, (long long)CHUNK);
+            if (!recvAll(buffer.data(), want)) {
+                return false;
+            }
+            out.write(buffer.data(), (std::streamsize)want);
+            if (!out.good()) return false;
+            remaining -= (long long)want;
+        }
+        return true;
     }
     
     // Keeps reading until exactly 'size' bytes have arrived
@@ -140,7 +159,9 @@ public:
         size_t got = 0;
         while (got < size) {
             auto n = recv(conn_, p + got, (int)(size - got), 0);
-            if (n <= 0) return false;
+            if (n <= 0) {
+                return false;
+            }
             got += (size_t)n;
         }
         return true;
