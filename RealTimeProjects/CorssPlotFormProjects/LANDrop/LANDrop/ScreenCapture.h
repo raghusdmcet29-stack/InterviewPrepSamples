@@ -27,7 +27,6 @@ public:
         outPath = folder_ + "/frame_" + std::to_string(now) + ".png";
 #ifdef __APPLE__
         std::string cmd = "screencapture -x \"" + outPath + "\"";
-        std::cout<<cmd;
         if (std::system(cmd.c_str()) != 0) return false;
 #else
         std::cout << "Screen capture is only supported on macOS\n";

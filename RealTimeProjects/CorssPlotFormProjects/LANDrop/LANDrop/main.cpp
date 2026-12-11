@@ -18,6 +18,10 @@
 #include "ClipboardWatcher.h"
 #include "ScreenCapture.h"
 #include "FrameSender.h"
+#include "FrameReceiver.h"
+#ifdef _WIN32
+#include "DisplayWindow.h"
+#endif
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -51,6 +55,8 @@ bool validArgs(int argc, char* argv[]) {
     if (mode == "watch-client")  return argc == 3;
     if (mode == "server")        return argc == 2;
     if (mode == "client")        return argc == 3;
+    if (mode == "display-test")  return argc == 2;
+    if (mode == "display-file")  return argc == 3;
     return false;
 }
 
@@ -65,7 +71,40 @@ int main(int argc, char* argv[]) {
         std::cout << "Network startup failed\n";
         return 1;
     }
-    
+#ifdef _WIN32
+    if (argc == 2 && std::string(argv[1]) == "display-test") {
+        DisplayWindow window;
+        if (!window.create("LANDrop display test", 640, 480)) {
+            std::cout << "Window creation failed\n";
+            return 1;
+        }
+        while (window.pump()) {
+            Sleep(10);
+        }
+        return 0;
+    }
+    if (argc == 3 && std::string(argv[1]) == "display-file") {
+        DisplayWindow window;
+        if (!window.create("LANDrop", 640, 480)) {
+            std::cout << "Window creation failed\n";
+            return 1;
+        }
+        if (!window.showFrame(argv[2])) {
+            std::cout << "Could not load image: " << argv[2] << "\n";
+            return 1;
+        }
+        while (window.pump()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        return 0;
+    }
+#else
+    if ((argc == 2 && std::string(argv[1]) == "display-test") ||
+        (argc == 3 && std::string(argv[1]) == "display-file")) {
+        std::cout << "Display is only supported on Windows\n";
+        return 1;
+    }
+#endif
     
      if (argc == 3 && std::string(argv[1]) == "capture-test")  {
          std::string folder = argv[2];
@@ -123,22 +162,21 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        TcpLink link;
-        if (!link.listenAndAccept()) {
+        FrameReceiver frames(saveDir);
+        if (!frames.waitForSender()) {
             std::cout << "Accept failed\n";
             return 1;
         }
-
+        
         while (true) {
             std::string name;
-            if (!link.receiveFile(saveDir, name)) {
+            if (!frames.receive(name)) {
                 std::cout << "Stream ended\n";
                 break;
             }
             std::cout << "Saved " << saveDir << "/" << name << "\n";
         }
-
-        link.disconnect();
+        frames.close();
         return 0;
     }
 

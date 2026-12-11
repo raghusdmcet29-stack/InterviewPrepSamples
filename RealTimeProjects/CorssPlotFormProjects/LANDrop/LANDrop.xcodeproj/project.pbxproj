@@ -36,6 +36,8 @@
 		D754AFB630C162EA00A82C84 /* Receiver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Receiver.h; sourceTree = "<group>"; };
 		D775968530CBCBE90093797A /* ScreenCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScreenCapture.h; sourceTree = "<group>"; };
 		D775968630CBCD080093797A /* FrameSender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FrameSender.h; sourceTree = "<group>"; };
+		D775968730CBEB0B0093797A /* FrameReceiver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FrameReceiver.h; sourceTree = "<group>"; };
+		D775968830CBEFD10093797A /* DisplayWindow.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DisplayWindow.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +90,8 @@
 				D73C871C30C2BE930030D44D /* ClipboardWatcher.h */,
 				D775968530CBCBE90093797A /* ScreenCapture.h */,
 				D775968630CBCD080093797A /* FrameSender.h */,
+				D775968730CBEB0B0093797A /* FrameReceiver.h */,
+				D775968830CBEFD10093797A /* DisplayWindow.h */,
 			);
 			path = LANDrop;
 			sourceTree = "<group>";
