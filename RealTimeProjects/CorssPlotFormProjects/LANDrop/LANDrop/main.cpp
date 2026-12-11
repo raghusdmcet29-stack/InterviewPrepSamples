@@ -14,31 +14,134 @@
 #include <mutex>
 #include <atomic>
 #include <sstream>
-#include <chrono>
 #include <ctime>
 #include "ClipboardWatcher.h"
+#include "ScreenCapture.h"
+#include "FrameSender.h"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
 
-// Takes one screenshot into folder, with a unique name made from the time in milliseconds
-bool captureScreen(const std::string& folder) {
-    auto now = std::chrono::system_clock::now();
-    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-    std::string path = folder + "/frame_" + std::to_string(ms) + ".png";
-    std::string cmd = "screencapture -x \"" + path + "\"";
-    std::cout << "Saving " << path << "\n";
-    return std::system(cmd.c_str()) == 0;
+void printUsage() {
+    std::cout << "Usage:\n"
+              << "  LANDrop                              (discovery mode)\n"
+              << "  LANDrop capture-test <folder>\n"
+              << "  LANDrop stream-send <ip> <capture folder>\n"
+              << "  LANDrop stream-recv <save folder>\n"
+              << "  LANDrop file-send <ip> <file>\n"
+              << "  LANDrop file-recv <save folder>\n"
+              << "  LANDrop watch-both [ip]\n"
+              << "  LANDrop watch-server\n"
+              << "  LANDrop watch-client <ip>\n"
+              << "  LANDrop server\n"
+              << "  LANDrop client <ip>\n";
+}
+
+bool validArgs(int argc, char* argv[]) {
+    if (argc == 1) return true;                 // discovery mode
+    std::string mode = argv[1];
+    if (mode == "capture-test")  return argc == 3;
+    if (mode == "stream-send")   return argc == 4;
+    if (mode == "stream-recv")   return argc == 3;
+    if (mode == "file-send")     return argc == 4;
+    if (mode == "file-recv")     return argc == 3;
+    if (mode == "watch-both")    return argc == 2 || argc == 3;
+    if (mode == "watch-server")  return argc == 2;
+    if (mode == "watch-client")  return argc == 3;
+    if (mode == "server")        return argc == 2;
+    if (mode == "client")        return argc == 3;
+    return false;
 }
 
 int main(int argc, char* argv[]) {
+    
+    if (!validArgs(argc, argv)) {
+            printUsage();
+            return 1;
+        }
+    
     if (!initPlatform()) {
         std::cout << "Network startup failed\n";
         return 1;
     }
     
-    if (argc > 1 && std::string(argv[1]) == "capture-test") {
-        std::cout << (captureScreen("/Users/anussha/Desktop/images") ? "Captured\n" : "Capture failed\n");
+    
+     if (argc == 3 && std::string(argv[1]) == "capture-test")  {
+         std::string folder = argv[2];
+         if (!std::filesystem::is_directory(folder)) {
+             std::cout << "Folder not found: " << folder << "\n";
+             return 1;
+         }
+         ScreenCapture capture(folder);
+         std::string path;
+         if (capture.capture(path)) {
+             std::cout << "Captured " << path << "\n";
+         } else {
+             std::cout << "Capture failed\n";
+         }
+         return 0;
+    }
+    
+    if (argc == 4 && std::string(argv[1]) == "stream-send") {
+        std::string folder = argv[3];
+        if (!std::filesystem::is_directory(folder)) {
+            std::cout << "Folder not found: " << folder << "\n";
+            return 1;
+        }
+        
+        ScreenCapture capture(folder);
+        FrameSender sender(argv[2]);
+        
+        if (!sender.connect()) {
+            std::cout << "Connect failed\n";
+            return 1;
+        }
+        
+        for (int i = 0; i < 30; i++) {
+            std::string path;
+            if (!capture.capture(path)) {
+                std::cout << "Capture failed\n";
+                break;
+            }
+            if (!sender.send(path)) {
+                std::cout << "Send failed: " << path << "\n";
+                break;
+            }
+            std::cout << "Sent " << path << "\n";
+            std::remove(path.c_str());
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+        sender.close();
         return 0;
     }
     
+    if (argc == 3 && std::string(argv[1]) == "stream-recv") {
+        std::string saveDir = argv[2];
+        if (!std::filesystem::is_directory(saveDir)) {
+            std::cout << "Folder not found: " << saveDir << "\n";
+            return 1;
+        }
+
+        TcpLink link;
+        if (!link.listenAndAccept()) {
+            std::cout << "Accept failed\n";
+            return 1;
+        }
+
+        while (true) {
+            std::string name;
+            if (!link.receiveFile(saveDir, name)) {
+                std::cout << "Stream ended\n";
+                break;
+            }
+            std::cout << "Saved " << saveDir << "/" << name << "\n";
+        }
+
+        link.disconnect();
+        return 0;
+    }
+
     // File drop modes
     if (argc > 2 && std::string(argv[1]) == "file-recv") {
         std::string saveDir = argv[2];
@@ -79,11 +182,11 @@ int main(int argc, char* argv[]) {
     if (argc > 1) {
         std::string mode = argv[1];
         TcpLink link;
-        
+
         if (mode == "watch-both") {
-            
+
             while(true){
-            
+
             if (argc > 2) {
                 if (!link.connectTo(argv[2])) {
                     std::cout << "Connect failed, retrying in 2 seconds...\n";
@@ -100,11 +203,11 @@ int main(int argc, char* argv[]) {
                 }
             }
             std::cout << "Connected. Copy text on either machine.\n";
-            
+
             ClipboardWatcher watcher;
             std::mutex watcherLock;
             std::atomic<bool> connected(true);
-            
+
             // Receive thread
             std::thread receiver([&]() {
                 while (true) {
@@ -125,7 +228,7 @@ int main(int argc, char* argv[]) {
                     }
                 }
             });
-            
+
             // Main loop: runs until the connection closes
             while (connected) {
                 std::string text;
@@ -140,7 +243,7 @@ int main(int argc, char* argv[]) {
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
             }
-            
+
             receiver.join();
             link.disconnect();
            std::cout << "Session ended. Waiting to reconnect...\n\n";

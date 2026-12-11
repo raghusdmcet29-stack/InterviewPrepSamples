@@ -34,6 +34,8 @@
 		D754AFB430C162BA00A82C84 /* platform.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = platform.h; sourceTree = "<group>"; };
 		D754AFB530C162D600A82C84 /* Sender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Sender.h; sourceTree = "<group>"; };
 		D754AFB630C162EA00A82C84 /* Receiver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Receiver.h; sourceTree = "<group>"; };
+		D775968530CBCBE90093797A /* ScreenCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ScreenCapture.h; sourceTree = "<group>"; };
+		D775968630CBCD080093797A /* FrameSender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FrameSender.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +86,8 @@
 				D754AFB630C162EA00A82C84 /* Receiver.h */,
 				D73C871B30C2B4520030D44D /* TcpLink.h */,
 				D73C871C30C2BE930030D44D /* ClipboardWatcher.h */,
+				D775968530CBCBE90093797A /* ScreenCapture.h */,
+				D775968630CBCD080093797A /* FrameSender.h */,
 			);
 			path = LANDrop;
 			sourceTree = "<group>";
