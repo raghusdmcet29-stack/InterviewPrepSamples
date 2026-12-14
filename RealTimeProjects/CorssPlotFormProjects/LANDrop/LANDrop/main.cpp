@@ -26,6 +26,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <thread>
 
 void printUsage() {
     std::cout << "Usage:\n"
@@ -57,6 +58,7 @@ bool validArgs(int argc, char* argv[]) {
     if (mode == "client")        return argc == 3;
     if (mode == "display-test")  return argc == 2;
     if (mode == "display-file")  return argc == 3;
+    if (mode == "stream-view")   return argc == 3;
     return false;
 }
 
@@ -98,9 +100,61 @@ int main(int argc, char* argv[]) {
         }
         return 0;
     }
+    if (argc == 3 && std::string(argv[1]) == "stream-view") {
+        std::string saveDir = argv[2];
+        if (!std::filesystem::is_directory(saveDir)) {
+            std::cout << "Folder not found: " << saveDir << "\n";
+            return 1;
+        }
+        
+        DisplayWindow window;
+        if (!window.create("LANDrop Stream", 640, 480)) {
+            std::cout << "Window creation failed\n";
+            return 1;
+        }
+        
+        FrameReceiver frames(saveDir);
+        
+        
+        // Waiting for the Mac to connect happens on the receiver thread,
+        // so the window stays responsive while it waits.
+        
+        std::thread receiver([&frames]() {
+            if (!frames.waitForSender()) {
+                std::cout << "Accept failed\n";
+                return ;
+            }
+            
+            while (true) {
+                std::string name;
+                if (!frames.receive(name)) {
+                    std::cout << "Stream ended\n";
+                    break;
+                }
+                std::cout << "Saved " << name << "\n";
+            }
+        });
+        
+        // Main thread: keep the window alive and draw new frames.
+        std::string shown;
+        while (window.pump()) {
+            std::string latest;
+            if (frames.getLatest(latest) && latest != shown) {
+                if (window.showFrame(latest)) {
+                    shown = latest;
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        // Window was closed: closing the link should stop the receiver thread.
+        frames.close();
+        receiver.join();
+        return 0;
+    }
 #else
     if ((argc == 2 && std::string(argv[1]) == "display-test") ||
-        (argc == 3 && std::string(argv[1]) == "display-file")) {
+        (argc == 3 && std::string(argv[1]) == "display-file") ||
+        (argc == 3 && std::string(argv[1]) == "stream-view")) {
         std::cout << "Display is only supported on Windows\n";
         return 1;
     }
@@ -168,14 +222,19 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         
-        while (true) {
-            std::string name;
-            if (!frames.receive(name)) {
-                std::cout << "Stream ended\n";
-                break;
+        // The receive loop now runs on its own thread.
+        std::thread receiver([&frames, &saveDir]() {
+            while (true) {
+                std::string name;
+                if (!frames.receive(name)) {
+                    std::cout << "Stream ended\n";
+                    break;
+                }
+                std::cout << "Saved " << saveDir << "/" << name << "\n";
             }
-            std::cout << "Saved " << saveDir << "/" << name << "\n";
-        }
+        });
+        // Main thread waits here until the receiver thread finishes.
+        receiver.join();
         frames.close();
         return 0;
     }
