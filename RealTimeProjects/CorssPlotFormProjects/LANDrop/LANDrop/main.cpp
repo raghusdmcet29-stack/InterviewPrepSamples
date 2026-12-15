@@ -20,13 +20,15 @@
 #include "FrameSender.h"
 #include "FrameReceiver.h"
 #ifdef _WIN32
+#include <windows.h>
 #include "DisplayWindow.h"
+#include "WinCapture.h"
 #endif
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <thread>
+
 
 void printUsage() {
     std::cout << "Usage:\n"
@@ -40,41 +42,54 @@ void printUsage() {
               << "  LANDrop watch-server\n"
               << "  LANDrop watch-client <ip>\n"
               << "  LANDrop server\n"
-              << "  LANDrop client <ip>\n";
+              << "  LANDrop client <ip>\n"
+              << "  LANDrop win-capture-test <folder>        (Windows only)\n"
+              << "  LANDrop display-test                     (Windows only)\n"
+              << "  LANDrop display-file <png>               (Windows only)\n"
+              << "  LANDrop stream-view <save folder>        (Windows only)\n";
 }
 
 bool validArgs(int argc, char* argv[]) {
     if (argc == 1) return true;                 // discovery mode
     std::string mode = argv[1];
-    if (mode == "capture-test")  return argc == 3;
-    if (mode == "stream-send")   return argc == 4;
-    if (mode == "stream-recv")   return argc == 3;
-    if (mode == "file-send")     return argc == 4;
-    if (mode == "file-recv")     return argc == 3;
-    if (mode == "watch-both")    return argc == 2 || argc == 3;
-    if (mode == "watch-server")  return argc == 2;
-    if (mode == "watch-client")  return argc == 3;
-    if (mode == "server")        return argc == 2;
-    if (mode == "client")        return argc == 3;
-    if (mode == "display-test")  return argc == 2;
-    if (mode == "display-file")  return argc == 3;
-    if (mode == "stream-view")   return argc == 3;
+    if (mode == "capture-test")     return argc == 3;
+    if (mode == "stream-send")      return argc == 4;
+    if (mode == "stream-recv")      return argc == 3;
+    if (mode == "file-send")        return argc == 4;
+    if (mode == "file-recv")        return argc == 3;
+    if (mode == "watch-both")       return argc == 2 || argc == 3;
+    if (mode == "watch-server")     return argc == 2;
+    if (mode == "watch-client")     return argc == 3;
+    if (mode == "server")           return argc == 2;
+    if (mode == "client")           return argc == 3;
+    if (mode == "display-test")     return argc == 2;
+    if (mode == "display-file")     return argc == 3;
+    if (mode == "stream-view")      return argc == 3;
+    if (mode == "win-capture-test") return argc == 3;
     return false;
 }
 
 int main(int argc, char* argv[]) {
-    
+
     if (!validArgs(argc, argv)) {
-            printUsage();
-            return 1;
-        }
-    
+        printUsage();
+        return 1;
+    }
+
+    std::string mode = argc > 1 ? argv[1] : "";
+
     if (!initPlatform()) {
         std::cout << "Network startup failed\n";
         return 1;
     }
+
 #ifdef _WIN32
-    if (argc == 2 && std::string(argv[1]) == "display-test") {
+    if (mode == "win-capture-test") {
+        std::string saved = WinCapture::captureToFolder(argv[2]);
+        std::cout << (saved.empty() ? "Capture failed\n" : "Saved: " + saved + "\n");
+        return saved.empty() ? 1 : 0;
+    }
+    if (mode == "display-test") {
         DisplayWindow window;
         if (!window.create("LANDrop display test", 640, 480)) {
             std::cout << "Window creation failed\n";
@@ -85,7 +100,7 @@ int main(int argc, char* argv[]) {
         }
         return 0;
     }
-    if (argc == 3 && std::string(argv[1]) == "display-file") {
+    if (mode == "display-file") {
         DisplayWindow window;
         if (!window.create("LANDrop", 640, 480)) {
             std::cout << "Window creation failed\n";
@@ -100,31 +115,29 @@ int main(int argc, char* argv[]) {
         }
         return 0;
     }
-    if (argc == 3 && std::string(argv[1]) == "stream-view") {
+    if (mode == "stream-view") {
         std::string saveDir = argv[2];
         if (!std::filesystem::is_directory(saveDir)) {
             std::cout << "Folder not found: " << saveDir << "\n";
             return 1;
         }
-        
+
         DisplayWindow window;
         if (!window.create("LANDrop Stream", 640, 480)) {
             std::cout << "Window creation failed\n";
             return 1;
         }
-        
+
         FrameReceiver frames(saveDir);
-        
-        
+
         // Waiting for the Mac to connect happens on the receiver thread,
         // so the window stays responsive while it waits.
-        
         std::thread receiver([&frames]() {
             if (!frames.waitForSender()) {
                 std::cout << "Accept failed\n";
-                return ;
+                return;
             }
-            
+
             while (true) {
                 std::string name;
                 if (!frames.receive(name)) {
@@ -134,7 +147,7 @@ int main(int argc, char* argv[]) {
                 std::cout << "Saved " << name << "\n";
             }
         });
-        
+
         // Main thread: keep the window alive and draw new frames.
         std::string shown;
         while (window.pump()) {
@@ -152,45 +165,44 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 #else
-    if ((argc == 2 && std::string(argv[1]) == "display-test") ||
-        (argc == 3 && std::string(argv[1]) == "display-file") ||
-        (argc == 3 && std::string(argv[1]) == "stream-view")) {
-        std::cout << "Display is only supported on Windows\n";
+    if (mode == "win-capture-test" || mode == "display-test" ||
+        mode == "display-file" || mode == "stream-view") {
+        std::cout << "This mode is only supported on Windows\n";
         return 1;
     }
 #endif
-    
-     if (argc == 3 && std::string(argv[1]) == "capture-test")  {
-         std::string folder = argv[2];
-         if (!std::filesystem::is_directory(folder)) {
-             std::cout << "Folder not found: " << folder << "\n";
-             return 1;
-         }
-         ScreenCapture capture(folder);
-         std::string path;
-         if (capture.capture(path)) {
-             std::cout << "Captured " << path << "\n";
-         } else {
-             std::cout << "Capture failed\n";
-         }
-         return 0;
+
+    if (mode == "capture-test") {
+        std::string folder = argv[2];
+        if (!std::filesystem::is_directory(folder)) {
+            std::cout << "Folder not found: " << folder << "\n";
+            return 1;
+        }
+        ScreenCapture capture(folder);
+        std::string path;
+        if (capture.capture(path)) {
+            std::cout << "Captured " << path << "\n";
+        } else {
+            std::cout << "Capture failed\n";
+        }
+        return 0;
     }
-    
-    if (argc == 4 && std::string(argv[1]) == "stream-send") {
+
+    if (mode == "stream-send") {
         std::string folder = argv[3];
         if (!std::filesystem::is_directory(folder)) {
             std::cout << "Folder not found: " << folder << "\n";
             return 1;
         }
-        
+
         ScreenCapture capture(folder);
         FrameSender sender(argv[2]);
-        
+
         if (!sender.connect()) {
             std::cout << "Connect failed\n";
             return 1;
         }
-        
+
         for (int i = 0; i < 30; i++) {
             std::string path;
             if (!capture.capture(path)) {
@@ -208,8 +220,8 @@ int main(int argc, char* argv[]) {
         sender.close();
         return 0;
     }
-    
-    if (argc == 3 && std::string(argv[1]) == "stream-recv") {
+
+    if (mode == "stream-recv") {
         std::string saveDir = argv[2];
         if (!std::filesystem::is_directory(saveDir)) {
             std::cout << "Folder not found: " << saveDir << "\n";
@@ -221,8 +233,8 @@ int main(int argc, char* argv[]) {
             std::cout << "Accept failed\n";
             return 1;
         }
-        
-        // The receive loop now runs on its own thread.
+
+        // The receive loop runs on its own thread.
         std::thread receiver([&frames, &saveDir]() {
             while (true) {
                 std::string name;
@@ -240,7 +252,7 @@ int main(int argc, char* argv[]) {
     }
 
     // File drop modes
-    if (argc > 2 && std::string(argv[1]) == "file-recv") {
+    if (mode == "file-recv") {
         std::string saveDir = argv[2];
         TcpLink link;
         if (!link.listenAndAccept()) {
@@ -257,7 +269,7 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
-    if (argc > 3 && std::string(argv[1]) == "file-send") {
+    if (mode == "file-send") {
         std::string path = argv[3];
         std::string name = path.substr(path.find_last_of("/\\") + 1);
         TcpLink link;
@@ -274,79 +286,74 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
-
     // TCP test modes
     if (argc > 1) {
-        std::string mode = argv[1];
         TcpLink link;
 
         if (mode == "watch-both") {
-
-            while(true){
-
-            if (argc > 2) {
-                if (!link.connectTo(argv[2])) {
-                    std::cout << "Connect failed, retrying in 2 seconds...\n";
-                    link.disconnect();
-                    std::this_thread::sleep_for(std::chrono::seconds(2));
-                    continue;
-                }
-            } else {
-                std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
-                if (!link.listenAndAccept()) {
-                    std::cout << "Accept failed, listening again...\n";
-                    link.disconnect();
-                    continue;
-                }
-            }
-            std::cout << "Connected. Copy text on either machine.\n";
-
-            ClipboardWatcher watcher;
-            std::mutex watcherLock;
-            std::atomic<bool> connected(true);
-
-            // Receive thread
-            std::thread receiver([&]() {
-                while (true) {
-                    std::string text = link.receiveText();
-                    if (text.empty()) {
-                        std::cout << "Connection closed\n";
-                        connected = false;
-                        return;
+            while (true) {
+                if (argc > 2) {
+                    if (!link.connectTo(argv[2])) {
+                        std::cout << "Connect failed, retrying in 2 seconds...\n";
+                        link.disconnect();
+                        std::this_thread::sleep_for(std::chrono::seconds(2));
+                        continue;
                     }
-                    {
-                        std::lock_guard<std::mutex> lock(watcherLock);
-                        watcher.ignore(text);
-                        if (writeClipboardText(text)) {
-                            std::cout << "Received: " << text << "\n";
-                        }else {
-                            std::cout << "Clipboard write failed\n";
+                } else {
+                    std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
+                    if (!link.listenAndAccept()) {
+                        std::cout << "Accept failed, listening again...\n";
+                        link.disconnect();
+                        continue;
+                    }
+                }
+                std::cout << "Connected. Copy text on either machine.\n";
+
+                ClipboardWatcher watcher;
+                std::mutex watcherLock;
+                std::atomic<bool> connected(true);
+
+                // Receive thread
+                std::thread receiver([&]() {
+                    while (true) {
+                        std::string text = link.receiveText();
+                        if (text.empty()) {
+                            std::cout << "Connection closed\n";
+                            connected = false;
+                            return;
+                        }
+                        {
+                            std::lock_guard<std::mutex> lock(watcherLock);
+                            watcher.ignore(text);
+                            if (writeClipboardText(text)) {
+                                std::cout << "Received: " << text << "\n";
+                            } else {
+                                std::cout << "Clipboard write failed\n";
+                            }
                         }
                     }
-                    
-                }
-            });
+                });
 
-            // Main loop: runs until the connection closes
-            while (connected) {
-                std::string text;
-                bool changed = false;
-                {
-                    std::lock_guard<std::mutex> lock(watcherLock);
-                    changed = watcher.changed(text);
+                // Main loop: runs until the connection closes
+                while (connected) {
+                    std::string text;
+                    bool changed = false;
+                    {
+                        std::lock_guard<std::mutex> lock(watcherLock);
+                        changed = watcher.changed(text);
+                    }
+                    if (changed) {
+                        link.sendText(text);
+                        std::cout << "Sent: " << text << "\n";
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
                 }
-                if (changed) {
-                    link.sendText(text);
-                    std::cout << "Sent: " << text << "\n";
-                }
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+
+                receiver.join();
+                link.disconnect();
+                std::cout << "Session ended. Waiting to reconnect...\n\n";
             }
-
-            receiver.join();
-            link.disconnect();
-           std::cout << "Session ended. Waiting to reconnect...\n\n";
         }
-    }
 
         if (mode == "watch-server") {
             std::cout << "Waiting for connection on port " << TcpLink::PORT << "...\n";
