@@ -317,12 +317,13 @@ int main(int argc, char* argv[]) {
                     {
                         std::lock_guard<std::mutex> lock(watcherLock);
                         watcher.ignore(text);
+                        if (writeClipboardText(text)) {
+                            std::cout << "Received: " << text << "\n";
+                        }else {
+                            std::cout << "Clipboard write failed\n";
+                        }
                     }
-                    if (writeClipboardText(text)) {
-                        std::cout << "Received: " << text << "\n";
-                    } else {
-                        std::cout << "Clipboard write failed\n";
-                    }
+                    
                 }
             });
 
