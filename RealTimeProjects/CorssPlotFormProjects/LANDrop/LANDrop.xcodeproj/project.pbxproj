@@ -10,6 +10,8 @@
 		D73C871830C2887C0030D44D /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D73C871730C2887B0030D44D /* IOKit.framework */; };
 		D73C871A30C288860030D44D /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D73C871930C288850030D44D /* CoreFoundation.framework */; };
 		D754AFAE30C12FE500A82C84 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D754AFAD30C12FE500A82C84 /* main.cpp */; };
+		D7BDEBE430D1186800BC4630 /* DisplayWindowMac.mm in Sources */ = {isa = PBXBuildFile; fileRef = D7BDEBE330D1186800BC4630 /* DisplayWindowMac.mm */; };
+		D7BDEBE730D1192A00BC4630 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D7BDEBE630D1192A00BC4630 /* Cocoa.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -38,6 +40,10 @@
 		D775968630CBCD080093797A /* FrameSender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FrameSender.h; sourceTree = "<group>"; };
 		D775968730CBEB0B0093797A /* FrameReceiver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FrameReceiver.h; sourceTree = "<group>"; };
 		D775968830CBEFD10093797A /* DisplayWindow.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DisplayWindow.h; sourceTree = "<group>"; };
+		D7BDEBDF30D1054D00BC4630 /* WinCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WinCapture.h; sourceTree = "<group>"; };
+		D7BDEBE330D1186800BC4630 /* DisplayWindowMac.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = DisplayWindowMac.mm; sourceTree = "<group>"; };
+		D7BDEBE530D118BF00BC4630 /* DisplayWindowMac.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DisplayWindowMac.h; sourceTree = "<group>"; };
+		D7BDEBE630D1192A00BC4630 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +51,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D7BDEBE730D1192A00BC4630 /* Cocoa.framework in Frameworks */,
 				D73C871A30C288860030D44D /* CoreFoundation.framework in Frameworks */,
 				D73C871830C2887C0030D44D /* IOKit.framework in Frameworks */,
 			);
@@ -56,6 +63,7 @@
 		D73C871630C2887B0030D44D /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				D7BDEBE630D1192A00BC4630 /* Cocoa.framework */,
 				D73C871930C288850030D44D /* CoreFoundation.framework */,
 				D73C871730C2887B0030D44D /* IOKit.framework */,
 			);
@@ -92,6 +100,9 @@
 				D775968630CBCD080093797A /* FrameSender.h */,
 				D775968730CBEB0B0093797A /* FrameReceiver.h */,
 				D775968830CBEFD10093797A /* DisplayWindow.h */,
+				D7BDEBDF30D1054D00BC4630 /* WinCapture.h */,
+				D7BDEBE530D118BF00BC4630 /* DisplayWindowMac.h */,
+				D7BDEBE330D1186800BC4630 /* DisplayWindowMac.mm */,
 			);
 			path = LANDrop;
 			sourceTree = "<group>";
@@ -153,6 +164,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D7BDEBE430D1186800BC4630 /* DisplayWindowMac.mm in Sources */,
 				D754AFAE30C12FE500A82C84 /* main.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

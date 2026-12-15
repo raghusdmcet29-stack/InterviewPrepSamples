@@ -23,6 +23,8 @@
 #include <windows.h>
 #include "DisplayWindow.h"
 #include "WinCapture.h"
+#else
+#include "DisplayWindowMac.h"
 #endif
 #include <cstdio>
 #include <filesystem>
@@ -43,10 +45,10 @@ void printUsage() {
               << "  LANDrop watch-client <ip>\n"
               << "  LANDrop server\n"
               << "  LANDrop client <ip>\n"
-              << "  LANDrop win-capture-test <folder>        (Windows only)\n"
-              << "  LANDrop display-test                     (Windows only)\n"
-              << "  LANDrop display-file <png>               (Windows only)\n"
-              << "  LANDrop stream-view <save folder>        (Windows only)\n";
+              << "  LANDrop display-test\n"
+              << "  LANDrop display-file <png>\n"
+              << "  LANDrop stream-view <save folder>\n"
+              << "  LANDrop win-capture-test <folder>        (Windows only)\n";
 }
 
 bool validArgs(int argc, char* argv[]) {
@@ -89,6 +91,13 @@ int main(int argc, char* argv[]) {
         std::cout << (saved.empty() ? "Capture failed\n" : "Saved: " + saved + "\n");
         return saved.empty() ? 1 : 0;
     }
+#else
+    if (mode == "win-capture-test") {
+        std::cout << "win-capture-test works on Windows only\n";
+        return 1;
+    }
+#endif
+
     if (mode == "display-test") {
         DisplayWindow window;
         if (!window.create("LANDrop display test", 640, 480)) {
@@ -96,10 +105,11 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         while (window.pump()) {
-            Sleep(10);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         return 0;
     }
+
     if (mode == "display-file") {
         DisplayWindow window;
         if (!window.create("LANDrop", 640, 480)) {
@@ -115,6 +125,7 @@ int main(int argc, char* argv[]) {
         }
         return 0;
     }
+
     if (mode == "stream-view") {
         std::string saveDir = argv[2];
         if (!std::filesystem::is_directory(saveDir)) {
@@ -130,14 +141,13 @@ int main(int argc, char* argv[]) {
 
         FrameReceiver frames(saveDir);
 
-        // Waiting for the Mac to connect happens on the receiver thread,
+        // Waiting for the sender happens on the receiver thread,
         // so the window stays responsive while it waits.
         std::thread receiver([&frames]() {
             if (!frames.waitForSender()) {
                 std::cout << "Accept failed\n";
                 return;
             }
-
             while (true) {
                 std::string name;
                 if (!frames.receive(name)) {
@@ -164,13 +174,6 @@ int main(int argc, char* argv[]) {
         receiver.join();
         return 0;
     }
-#else
-    if (mode == "win-capture-test" || mode == "display-test" ||
-        mode == "display-file" || mode == "stream-view") {
-        std::cout << "This mode is only supported on Windows\n";
-        return 1;
-    }
-#endif
 
     if (mode == "capture-test") {
         std::string folder = argv[2];
