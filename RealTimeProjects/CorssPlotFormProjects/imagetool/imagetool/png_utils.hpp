@@ -1,0 +1,30 @@
+//
+//  png_utils.hpp
+//  imagetool
+//
+//  Created by Anussha on 16/12/26.
+//
+
+#ifndef png_utils_hpp
+#define png_utils_hpp
+
+#include <iostream>
+
+// Declarations for PNG helper functions. This file says WHAT the functions do.
+// The matching png_utils.cpp file says HOW they do it.
+
+#pragma once                      // Include this file only once per build, even if several files include it.
+#include <cstddef>                // std::size_t: an unsigned type used for sizes and positions.
+#include <cstdint>                // std::uint32_t: an unsigned 32-bit integer, always exactly 4 bytes.
+#include <vector>                 // std::vector: the list that holds the file's bytes.
+
+// Reads 4 bytes starting at position pos and returns them as one number.
+// The bytes are big-endian: the first byte is the most significant.
+// Example: bytes 00 00 01 2C at pos give 300.
+std::uint32_t readBigEndian32(const std::vector<unsigned char>& bytes, std::size_t pos);
+
+// Returns true if the first 8 bytes match the PNG signature.
+// Returns false for short files and for anything that isn't a PNG.
+bool isValidPng(const std::vector<unsigned char>& bytes);
+
+#endif /* png_utils_hpp */
