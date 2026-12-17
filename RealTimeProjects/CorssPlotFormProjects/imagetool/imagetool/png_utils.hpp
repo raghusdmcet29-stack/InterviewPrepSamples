@@ -27,4 +27,8 @@ std::uint32_t readBigEndian32(const std::vector<unsigned char>& bytes, std::size
 // Returns false for short files and for anything that isn't a PNG.
 bool isValidPng(const std::vector<unsigned char>& bytes);
 
+// readFirstBytes: opens the file at 'path' and returns up to 'count' bytes from its start.
+// Returns fewer bytes if the file is shorter than 'count'.
+std::vector<unsigned char> readFirstBytes(const char* path, size_t count);
+
 #endif /* png_utils_hpp */

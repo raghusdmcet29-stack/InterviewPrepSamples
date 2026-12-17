@@ -9,6 +9,7 @@
 // Implementations of the functions declared in png_utils.h.
 
 #include "png_utils.hpp"            // Brings in the declarations, so this file knows the function signatures.
+#include <fstream>
 
 // Combines 4 bytes into one 32-bit number, most significant byte first.
 std::uint32_t readBigEndian32(const std::vector<unsigned char>& bytes, std::size_t pos) {
@@ -42,4 +43,20 @@ bool isValidPng(const std::vector<unsigned char>& bytes) {
 
     // All 8 bytes matched.
     return true;
+}
+
+// Opens the file at 'path' and returns up to 'count' bytes from its start.
+std::vector<unsigned char> readFirstBytes(const char* path, size_t count) {
+    // ios::binary keeps the bytes exactly as stored, without changing line endings.
+    std::ifstream file(path, std::ios::binary);
+
+    std::vector<unsigned char> buffer(count);
+
+    // Read up to 'count' bytes into the buffer.
+    file.read(reinterpret_cast<char*>(buffer.data()), count);
+
+    // gcount() is how many bytes were actually read. Trim the buffer if the file was shorter.
+    buffer.resize(file.gcount());
+
+    return buffer;
 }
