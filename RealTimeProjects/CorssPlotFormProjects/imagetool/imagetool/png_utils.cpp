@@ -10,6 +10,8 @@
 
 #include "png_utils.hpp"            // Brings in the declarations, so this file knows the function signatures.
 #include <fstream>
+#include <string>
+
 
 // Combines 4 bytes into one 32-bit number, most significant byte first.
 std::uint32_t readBigEndian32(const std::vector<unsigned char>& bytes, std::size_t pos) {
@@ -59,4 +61,98 @@ std::vector<unsigned char> readFirstBytes(const char* path, size_t count) {
     buffer.resize(file.gcount());
 
     return buffer;
+}
+
+bool readChunkHeader(const std::vector<unsigned char>& bytes, std::size_t pos,
+                     std::uint32_t& length, std::string& name) {
+    // A chunk header needs 8 bytes: 4 for the length and 4 for the name.
+    if (bytes.size() < pos + 8) {
+        return false;
+    }
+
+    // The length is 4 big-endian bytes at 'pos'.
+    length = readBigEndian32(bytes, pos);
+
+    // The name is the next 4 bytes, read as letters.
+    name.assign(bytes.begin() + pos + 4, bytes.begin() + pos + 8);
+
+    return true;
+}
+
+void printAllChunks(const std::vector<unsigned char>& bytes) {
+    std::size_t pos = 8;  // The first chunk starts right after the 8-byte signature.
+
+    while (true) {
+        std::uint32_t length = 0;
+        std::string name;
+
+        // Stop if there aren't enough bytes left for a chunk header.
+        if (!readChunkHeader(bytes, pos, length, name)) {
+            break;
+        }
+
+        std::cout << name << " length " << length << "\n";
+
+        // Stop after IEND, the last chunk.
+        if (name == "IEND") {
+            break;
+        }
+
+        // Jump to the next chunk: length + 12 bytes for length, name and CRC.
+        pos += length + 12;
+    }
+}
+
+
+std::vector<unsigned char> readWholeFile(const char* path) {
+    std::ifstream file(path, std::ios::binary);
+
+    // Each istreambuf_iterator reads one byte at a time from the file.
+    // The empty iterator at the end marks where reading stops.
+    return std::vector<unsigned char>(std::istreambuf_iterator<char>(file),
+                                      std::istreambuf_iterator<char>());
+}
+
+// Joins the data of every IDAT chunk, in file order, into one byte list.
+// The result is the compressed image data, still not decompressed.
+std::vector<unsigned char> collectIdatData(const std::vector<unsigned char>& bytes) {
+    // The joined data. We add to the end each time we find an IDAT chunk.
+    std::vector<unsigned char> stream;
+
+    // Where the current chunk starts. The first chunk begins after the 8-byte signature.
+    std::size_t pos = 8;
+
+    while (true) {
+        std::uint32_t length = 0;
+        std::string name;
+
+        // Read this chunk's length and name. If the bytes run out, stop.
+        if (!readChunkHeader(bytes, pos, length, name)) {
+            break;
+        }
+
+        // A chunk holds 'length' data bytes after its 8-byte header.
+        // If that would run past the end of the file, the file is damaged, so stop.
+        if (pos + 8 + length > bytes.size()) {
+            break;
+        }
+
+        if (name == "IDAT") {
+            // The data starts 8 bytes into the chunk (after the length and name)
+            // and runs for 'length' bytes. Copy those bytes onto the end of 'stream'.
+            stream.insert(stream.end(),
+                          bytes.begin() + pos + 8,
+                          bytes.begin() + pos + 8 + length);
+        }
+
+        // IEND is the last chunk, so there is nothing more to read.
+        if (name == "IEND") {
+            break;
+        }
+
+        // Move to the next chunk: the data length plus 12 bytes for length, name and CRC.
+        pos += length + 12;
+    }
+
+    return stream;
 }

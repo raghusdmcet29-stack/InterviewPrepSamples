@@ -19,6 +19,9 @@
 #include <vector>                 // std::vector: the list that holds the file's bytes.
 
 
+inline constexpr std::uint32_t maxSide = 16384;
+
+
 // Reads 4 bytes starting at position pos and returns them as one number.
 // The bytes are big-endian: the first byte is the most significant.
 // Example: bytes 00 00 01 2C at pos give 300.
@@ -31,5 +34,18 @@ bool isValidPng(const std::vector<unsigned char>& bytes);
 // readFirstBytes: opens the file at 'path' and returns up to 'count' bytes from its start.
 // Returns fewer bytes if the file is shorter than 'count'.
 std::vector<unsigned char> readFirstBytes(const char* path, size_t count);
+
+// Reads one chunk's length and name at 'pos'. Returns false if the bytes run out.
+bool readChunkHeader(const std::vector<unsigned char>& bytes, std::size_t pos,
+                     std::uint32_t& length, std::string& name);
+
+// Walks through every chunk in the file and prints its name and length.
+void printAllChunks(const std::vector<unsigned char>& bytes);
+
+// Reads the entire file at 'path' into a byte list. Returns an empty list if it can't be opened.
+std::vector<unsigned char> readWholeFile(const char* path);
+
+// Joins the data of every IDAT chunk, in file order, into one byte list.
+std::vector<unsigned char> collectIdatData(const std::vector<unsigned char>& bytes);
 
 #endif /* png_utils_hpp */

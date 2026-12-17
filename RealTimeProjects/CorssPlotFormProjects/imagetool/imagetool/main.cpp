@@ -17,10 +17,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Read only the first 24 bytes of the file:
-    // signature (0-7), chunk length (8-11), chunk name (12-15), width (16-19), height (20-23).
-    auto bytes = readFirstBytes(argv[1], 24);
+    // Read the whole file so we can walk through all of its chunks.
+    auto bytes = readWholeFile(argv[1]);
 
+    // The header needs at least 24 bytes: signature, chunk header, width and height.
     if (bytes.size() < 24) {
         std::cout << "invalid PNG: file is too short or cannot be read\n";
         return 1;
@@ -42,12 +42,18 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    const std::uint32_t maxSide = 16384;
     if (width > maxSide || height > maxSide) {
         std::cout << "invalid PNG: width or height is larger than " << maxSide << "\n";
         return 1;
     }
 
     std::cout << "valid PNG, size: " << width << " x " << height << "\n";
+
+    // Walk through every chunk, starting at byte 8, and print each name and length.
+    printAllChunks(bytes);
+    
+    std::vector<unsigned char> idat = collectIdatData(bytes);
+    std::cout << "IDAT data total: " << idat.size() << " bytes\n";
+
     return 0;
 }
