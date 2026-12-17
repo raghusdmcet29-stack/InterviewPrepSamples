@@ -51,8 +51,8 @@ static void listChunks(const std::vector<unsigned char>& bytes) {
 }
 
 int main(int argc, char* argv[]) {
-    if (argc != 2) {
-        std::cout << "usage: imagetool <file.png>\n";
+    if (argc < 2) {
+        std::cout << "usage: imagetool <file.png> [output.ppm]\n";
         return 1;
     }
 
@@ -150,16 +150,19 @@ int main(int argc, char* argv[]) {
     // Step 6: grayscale.
     toGrayscale(image, channels);
 
-    // Step 7: save as gray.ppm on the Desktop.
-    std::FILE* out = std::fopen("/Users/anussha/Desktop/gray.ppm", "wb");
-    if (out) {
-        std::fprintf(out, "P6\n%u %u\n255\n", width, height);
-        for (std::size_t i = 0; i < image.size(); i += channels) {
-            std::fwrite(&image[i], 1, 3, out);  // R, G, B only
-        }
-        std::fclose(out);
-        std::cout << "saved gray.ppm to Desktop\n";
+    // Step 7: save the result. Output path is optional; default is gray.ppm.
+    const char* outPath = (argc >= 3) ? argv[2] : "gray.ppm";
+    std::FILE* out = std::fopen(outPath, "wb");
+    if (!out) {
+        std::cout << "cannot write " << outPath << "\n";
+        return 1;
     }
+    std::fprintf(out, "P6\n%u %u\n255\n", width, height);
+    for (std::size_t i = 0; i < image.size(); i += channels) {
+        std::fwrite(&image[i], 1, 3, out);  // R, G, B only
+    }
+    std::fclose(out);
+    std::cout << "saved " << outPath << "\n";
 
     return 0;
 }
