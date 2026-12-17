@@ -48,4 +48,11 @@ std::vector<unsigned char> readWholeFile(const char* path);
 // Joins the data of every IDAT chunk, in file order, into one byte list.
 std::vector<unsigned char> collectIdatData(const std::vector<unsigned char>& bytes);
 
+// The first byte of a zlib stream: low 4 bits are the method, 8 means deflate.
+bool isDeflateStream(const std::vector<unsigned char>& stream);
+
+// Decompresses the zlib stream. 'expectedSize' must be large enough for the output.
+std::vector<unsigned char> decompressStream(const std::vector<unsigned char>& stream,
+                                            std::size_t expectedSize, bool& ok);
+
 #endif /* png_utils_hpp */

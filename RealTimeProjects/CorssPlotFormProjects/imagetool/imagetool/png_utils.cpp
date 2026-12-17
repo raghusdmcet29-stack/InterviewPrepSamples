@@ -11,7 +11,7 @@
 #include "png_utils.hpp"            // Brings in the declarations, so this file knows the function signatures.
 #include <fstream>
 #include <string>
-
+#include <zlib.h>
 
 // Combines 4 bytes into one 32-bit number, most significant byte first.
 std::uint32_t readBigEndian32(const std::vector<unsigned char>& bytes, std::size_t pos) {
@@ -155,4 +155,26 @@ std::vector<unsigned char> collectIdatData(const std::vector<unsigned char>& byt
     }
 
     return stream;
+}
+
+// The first byte of a zlib stream: low 4 bits are the method, 8 means deflate.
+bool isDeflateStream(const std::vector<unsigned char>& stream) {
+    if (stream.size() < 2) {
+        return false;
+    }
+    return (stream[0] & 0x0F) == 8;
+}
+
+std::vector<unsigned char> decompressStream(const std::vector<unsigned char>& stream,
+                                            std::size_t expectedSize, bool& ok) {
+    std::vector<unsigned char> out(expectedSize);
+    uLongf outLen = static_cast<uLongf>(expectedSize);
+
+    // uncompress() writes into 'out' and sets outLen to the number of bytes produced.
+    int rc = uncompress(out.data(), &outLen, stream.data(),
+                        static_cast<uLong>(stream.size()));
+
+    ok = (rc == Z_OK);
+    out.resize(outLen);
+    return out;
 }

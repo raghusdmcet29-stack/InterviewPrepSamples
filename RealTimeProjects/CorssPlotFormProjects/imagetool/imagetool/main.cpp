@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <iostream>
 #include <vector>
-
+#include <cstdio>
 #include "png_utils.hpp"
 
 int main(int argc, char* argv[]) {
@@ -54,6 +54,33 @@ int main(int argc, char* argv[]) {
     
     std::vector<unsigned char> idat = collectIdatData(bytes);
     std::cout << "IDAT data total: " << idat.size() << " bytes\n";
+    
+    if (!idat.empty()) {
+        printf("first byte: %02X\n", idat[0]);
+        std::cout << (isDeflateStream(idat) ? "deflate: yes\n" : "deflate: no\n");
+    }
+    
+    if (bytes[24] != 8) {
+        std::cout << "only 8-bit PNGs are supported for now\n";
+        return 1;
+    }
+
+    // Color type is at byte 25: 0 gray, 2 RGB, 4 gray+alpha, 6 RGBA.
+    int channels = 0;
+    switch (bytes[25]) {
+        case 0: channels = 1; break;
+        case 2: channels = 3; break;
+        case 4: channels = 2; break;
+        case 6: channels = 4; break;
+    }
+
+    std::size_t expected = static_cast<std::size_t>(height) * (1 + width * channels);
+    bool ok = false;
+    auto pixels = decompressStream(idat, expected, ok);
+
+    std::cout << (ok ? "decompressed bytes: " : "decompress failed") ;
+    if (ok) std::cout << pixels.size() << " (expected " << expected << ")";
+    std::cout << "\n";
 
     return 0;
 }
