@@ -18,6 +18,7 @@
 #include <cstdint>                // std::uint32_t: an unsigned 32-bit integer, always exactly 4 bytes.
 #include <vector>                 // std::vector: the list that holds the file's bytes.
 
+
 // Reads 4 bytes starting at position pos and returns them as one number.
 // The bytes are big-endian: the first byte is the most significant.
 // Example: bytes 00 00 01 2C at pos give 300.
