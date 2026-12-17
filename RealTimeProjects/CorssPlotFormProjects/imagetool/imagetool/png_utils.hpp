@@ -55,4 +55,13 @@ bool isDeflateStream(const std::vector<unsigned char>& stream);
 std::vector<unsigned char> decompressStream(const std::vector<unsigned char>& stream,
                                             std::size_t expectedSize, bool& ok);
 
+// Undoes the Sub filter (type 1) on one row. 'bpp' is bytes per pixel (4 for RGBA).
+void unfilterSub(std::vector<unsigned char>& row, std::size_t bpp);
+
+// Undoes the Up filter (type 2). 'prev' is the already-decoded row above.
+void unfilterUp(std::vector<unsigned char>& row, const std::vector<unsigned char>& prev);
+
+// Turns each RGB or RGBA pixel into gray. Alpha (the 4th byte) is left alone.
+void toGrayscale(std::vector<unsigned char>& image, int channels);
+
 #endif /* png_utils_hpp */

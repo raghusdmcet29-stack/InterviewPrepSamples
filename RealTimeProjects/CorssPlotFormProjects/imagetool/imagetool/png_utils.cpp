@@ -178,3 +178,41 @@ std::vector<unsigned char> decompressStream(const std::vector<unsigned char>& st
     out.resize(outLen);
     return out;
 }
+
+void unfilterSub(std::vector<unsigned char>& row, std::size_t bpp) {
+    // Start at the first byte of pixel 1. Pixel 0 has no pixel to its left, so it stays as is.
+    for (std::size_t i = bpp; i < row.size(); i++) {
+        // Add the byte 'bpp' positions back, which is the same channel of the pixel to the left.
+        // The result wraps around at 256, which is what PNG expects.
+        row[i] = static_cast<unsigned char>(row[i] + row[i - bpp]);
+    }
+}
+
+void unfilterUp(std::vector<unsigned char>& row, const std::vector<unsigned char>& prev) {
+    // Each byte gets the byte at the same position in the row above.
+    // The result wraps around at 256, as PNG expects.
+    for (std::size_t i = 0; i < row.size(); i++) {
+        row[i] = static_cast<unsigned char>(row[i] + prev[i]);
+    }
+}
+
+void toGrayscale(std::vector<unsigned char>& image, int channels) {
+    // Gray images already have one value per pixel, so there's nothing to do.
+    if (channels < 3) {
+        return;
+    }
+
+    for (std::size_t i = 0; i + 2 < image.size(); i += channels) {
+        int r = image[i];
+        int g = image[i + 1];
+        int b = image[i + 2];
+
+        // Weighted average of the three colors, using whole numbers.
+        unsigned char gray = static_cast<unsigned char>((77 * r + 150 * g + 29 * b) >> 8);
+
+        // Set red, green and blue to the same gray value.
+        image[i]     = gray;
+        image[i + 1] = gray;
+        image[i + 2] = gray;
+    }
+}
