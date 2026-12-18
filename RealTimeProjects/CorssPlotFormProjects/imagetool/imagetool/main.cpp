@@ -68,6 +68,16 @@ int main(int argc, char* argv[]) {
     if (!readSize(bytes, width, height)) {
         return 1;
     }
+    
+    // Step 2b (temporary): check the margin size with a 10-pixel margin.
+        MarginSize marginSize{};
+        if (!computeMarginSize(width, height, 10, marginSize)) {
+            std::cout << "margin: size too large\n";
+            return 1;
+        }
+        std::cout << "with 10-pixel margin: " << marginSize.width
+                  << " x " << marginSize.height << "\n";
+
 
     // Step 3: chunk headers.
     listChunks(bytes);

@@ -17,7 +17,12 @@
 #include <cstddef>                // std::size_t: an unsigned type used for sizes and positions.
 #include <cstdint>                // std::uint32_t: an unsigned 32-bit integer, always exactly 4 bytes.
 #include <vector>                 // std::vector: the list that holds the file's bytes.
+#include <cstdint>
 
+struct MarginSize {
+    uint32_t width;
+    uint32_t height;
+};
 
 inline constexpr std::uint32_t maxSide = 16384;
 
@@ -63,5 +68,9 @@ void unfilterUp(std::vector<unsigned char>& row, const std::vector<unsigned char
 
 // Turns each RGB or RGBA pixel into gray. Alpha (the 4th byte) is left alone.
 void toGrayscale(std::vector<unsigned char>& image, int channels);
+
+// Returns false if the input is invalid or the result is too big.
+bool computeMarginSize(uint32_t width, uint32_t height,
+                       uint32_t margin, MarginSize& out);
 
 #endif /* png_utils_hpp */

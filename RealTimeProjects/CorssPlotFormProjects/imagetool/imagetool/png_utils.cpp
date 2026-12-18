@@ -216,3 +216,20 @@ void toGrayscale(std::vector<unsigned char>& image, int channels) {
         image[i + 2] = gray;
     }
 }
+
+bool computeMarginSize(uint32_t width, uint32_t height,
+                       uint32_t margin, MarginSize& out) {
+    const uint32_t maxSide = 16384;  // use the name already in png_utils.hpp if it has one
+
+    if (width == 0 || height == 0) return false;
+    if (margin > maxSide) return false;
+
+    // Each side gets the margin added, so the total adds 2 * margin.
+    // Check for overflow before adding, using the limit above.
+    if (width > maxSide - 2 * margin) return false;
+    if (height > maxSide - 2 * margin) return false;
+
+    out.width  = width  + 2 * margin;
+    out.height = height + 2 * margin;
+    return true;
+}
