@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D71BB18B30D50FD800AC774E /* Merge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D71BB18930D50FD800AC774E /* Merge.cpp */; };
+		D71BB18E30D5143100AC774E /* PngWriter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D71BB18C30D5143100AC774E /* PngWriter.cpp */; };
 		D79E2C5930D2695F0039240E /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D79E2C5830D2695F0039240E /* main.cpp */; };
 		D79E2C6130D28A5D0039240E /* png_utils.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D79E2C5F30D28A5D0039240E /* png_utils.cpp */; };
 /* End PBXBuildFile section */
@@ -24,6 +26,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D71BB18930D50FD800AC774E /* Merge.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Merge.cpp; sourceTree = "<group>"; };
+		D71BB18A30D50FD800AC774E /* Merge.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Merge.hpp; sourceTree = "<group>"; };
+		D71BB18C30D5143100AC774E /* PngWriter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PngWriter.cpp; sourceTree = "<group>"; };
+		D71BB18D30D5143100AC774E /* PngWriter.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PngWriter.hpp; sourceTree = "<group>"; };
 		D79E2C5530D2695F0039240E /* imagetool */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = imagetool; sourceTree = BUILT_PRODUCTS_DIR; };
 		D79E2C5830D2695F0039240E /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
 		D79E2C5F30D28A5D0039240E /* png_utils.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = png_utils.cpp; sourceTree = "<group>"; };
@@ -63,6 +69,10 @@
 				D79E2C5830D2695F0039240E /* main.cpp */,
 				D79E2C5F30D28A5D0039240E /* png_utils.cpp */,
 				D79E2C6030D28A5D0039240E /* png_utils.hpp */,
+				D71BB18930D50FD800AC774E /* Merge.cpp */,
+				D71BB18A30D50FD800AC774E /* Merge.hpp */,
+				D71BB18C30D5143100AC774E /* PngWriter.cpp */,
+				D71BB18D30D5143100AC774E /* PngWriter.hpp */,
 			);
 			path = imagetool;
 			sourceTree = "<group>";
@@ -124,7 +134,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D71BB18E30D5143100AC774E /* PngWriter.cpp in Sources */,
 				D79E2C5930D2695F0039240E /* main.cpp in Sources */,
+				D71BB18B30D50FD800AC774E /* Merge.cpp in Sources */,
 				D79E2C6130D28A5D0039240E /* png_utils.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
