@@ -48,5 +48,20 @@ bool decodePng(const std::string& path, Image& img);
 bool computeHorizontalSize(std::uint32_t w1, std::uint32_t h1,
                            std::uint32_t w2, std::uint32_t h2,
                            std::uint32_t& outW, std::uint32_t& outH);
+// Filter type 3 ("Average"). Undoes the average-of-neighbors filter for one row.
+//   row     : the stored bytes of this row. Restored in place.
+//   prevRow : the already restored row above this one.
+//   bpp     : bytes per pixel (1 for gray, 3 for RGB, 4 for RGBA).
+void unfilterAverage(std::vector<unsigned char>& row,
+                     const std::vector<unsigned char>& prevRow,
+                     std::size_t bpp);
+
+// Filter type 4 ("Paeth"). Undoes the Paeth predictor filter for one row.
+//   row     : the stored bytes of this row. Restored in place.
+//   prevRow : the already restored row above this one.
+//   bpp     : bytes per pixel (1 for gray, 3 for RGB, 4 for RGBA).
+void unfilterPaeth(std::vector<unsigned char>& row,
+                   const std::vector<unsigned char>& prevRow,
+                   std::size_t bpp);
 
 #endif /* png_utils_hpp */

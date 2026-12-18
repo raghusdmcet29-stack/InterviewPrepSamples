@@ -206,15 +206,18 @@ bool decodePng(const std::string& path, Image& img) {
     for (std::uint32_t r = 0; r < img.height; r++) {
         std::size_t start = static_cast<std::size_t>(r) * rowBytes;
         int type = raw[start];
-        if (type > 4 || type == 3 || type == 4) return false;  // filters 3 and 4 not done yet
+        if (type > 4) return false;  // only filter types 0 to 4 exist
 
         std::vector<unsigned char> row(raw.begin() + start + 1,
                                        raw.begin() + start + rowBytes);
         if (type == 1)      unfilterSub(row, img.channels);
         else if (type == 2) unfilterUp(row, prevRow);
+        else if (type == 3) unfilterAverage(row, prevRow, img.channels);
+        else if (type == 4) unfilterPaeth(row, prevRow, img.channels);
+        // type 0 (none) needs no change
 
         img.pixels.insert(img.pixels.end(), row.begin(), row.end());
-        prevRow = row;
+        prevRow = row;  // the unfiltered row becomes "above" for the next row
     }
     return true;
 }
@@ -227,4 +230,35 @@ bool computeHorizontalSize(std::uint32_t w1, std::uint32_t h1,
     outW = w1 + w2;
     outH = (h1 > h2) ? h1 : h2;
     return true;
+}
+
+// Paeth predictor: picks whichever of left (a), above (b), or upper-left (c)
+// is closest to the estimate a + b - c.
+static int paethPredictor(int a, int b, int c) {
+    int p  = a + b - c;
+    int pa = std::abs(p - a);
+    int pb = std::abs(p - b);
+    int pc = std::abs(p - c);
+    if (pa <= pb && pa <= pc) return a;
+    if (pb <= pc) return b;
+    return c;
+}
+
+// Filter type 3: each byte gets the average of the left byte and the byte above.
+void unfilterAverage(std::vector<unsigned char>& row, const std::vector<unsigned char>& prevRow, std::size_t bpp) {
+    for (std::size_t i = 0; i < row.size(); i++) {
+        int left = (i >= bpp) ? row[i - bpp] : 0;  // 0 for the first pixel
+        int up   = prevRow[i];
+        row[i] = static_cast<unsigned char>(row[i] + ((left + up) >> 1));
+    }
+}
+
+// Filter type 4: each byte gets the Paeth prediction from left, above, and upper-left.
+void unfilterPaeth(std::vector<unsigned char>& row, const std::vector<unsigned char>& prevRow, std::size_t bpp) {
+    for (std::size_t i = 0; i < row.size(); i++) {
+        int a = (i >= bpp) ? row[i - bpp] : 0;       // left
+        int b = prevRow[i];                          // above
+        int c = (i >= bpp) ? prevRow[i - bpp] : 0;   // upper-left
+        row[i] = static_cast<unsigned char>(row[i] + paethPredictor(a, b, c));
+    }
 }
