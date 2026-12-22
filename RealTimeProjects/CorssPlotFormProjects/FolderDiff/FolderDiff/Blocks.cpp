@@ -2,28 +2,27 @@
 //  Blocks.cpp
 //  FolderDiff
 //
-//  Created by Anussha on 18/12/26.
+//  Created by Anussha on 22/12/26.
 //
 
-#include <cstddef>   // std::size_t
-#include <iostream>  // std::cout: prints text to the console
 #include "Blocks.hpp"
 
-int main(int argc, char* argv[]) {
-    // argc is the number of command-line arguments, including the program name.
-    // argv[1] is the file path passed in through Xcode's scheme arguments.
-    if (argc < 2) {
-        std::cout << "usage: FolderDiff <file>\n";
-        return 1;  // a non-zero return means the program failed
+unsigned long long fingerprint(const char* data, int size) {
+    unsigned long long total = 0;
+    for (int i = 0; i < size; i++) {
+        // Turn each byte into a number from 0 to 255 and add it to the total.
+        total += static_cast<unsigned char>(data[i]);
     }
+    return total;
+}
 
-    // count is set by countBlocks() if it succeeds.
-    std::size_t count = 0;
-    if (!countBlocks(argv[1], count)) {
-        std::cout << "cannot read " << argv[1] << "\n";
-        return 1;
+bool sameBytes(const char* a, const char* b, int size) {
+    for (int i = 0; i < size; i++) {
+        // If one byte differs, the blocks are different, so stop here.
+        if (a[i] != b[i]) {
+            return false;
+        }
     }
-
-    std::cout << "blocks of " << kBlockSize << " bytes: " << count << "\n";
-    return 0;  // zero means success
+    // Every byte matched.
+    return true;
 }

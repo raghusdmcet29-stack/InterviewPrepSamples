@@ -7,12 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D71BB18030D5091000AC774E /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D71BB17F30D5091000AC774E /* main.cpp */; };
-		D71BB18830D509D500AC774E /* Blocks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D71BB18630D509D500AC774E /* Blocks.cpp */; };
+		D70F14EB30DA4E09003BD118 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D70F14EA30DA4E09003BD118 /* main.cpp */; };
+		D70F14F330DA5593003BD118 /* Blocks.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D70F14F130DA5593003BD118 /* Blocks.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		D71BB17A30D5091000AC774E /* CopyFiles */ = {
+		D70F14E530DA4E09003BD118 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = /usr/share/man/man1/;
@@ -24,14 +24,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		D71BB17C30D5091000AC774E /* FolderDiff */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = FolderDiff; sourceTree = BUILT_PRODUCTS_DIR; };
-		D71BB17F30D5091000AC774E /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
-		D71BB18630D509D500AC774E /* Blocks.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Blocks.cpp; sourceTree = "<group>"; };
-		D71BB18730D509D500AC774E /* Blocks.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Blocks.hpp; sourceTree = "<group>"; };
+		D70F14E730DA4E09003BD118 /* FolderDiff */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = FolderDiff; sourceTree = BUILT_PRODUCTS_DIR; };
+		D70F14EA30DA4E09003BD118 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
+		D70F14F130DA5593003BD118 /* Blocks.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Blocks.cpp; sourceTree = "<group>"; };
+		D70F14F230DA5593003BD118 /* Blocks.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Blocks.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		D71BB17930D5091000AC774E /* Frameworks */ = {
+		D70F14E430DA4E09003BD118 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -41,28 +41,28 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		D71BB17330D5090F00AC774E = {
+		D70F14DE30DA4E08003BD118 = {
 			isa = PBXGroup;
 			children = (
-				D71BB17E30D5091000AC774E /* FolderDiff */,
-				D71BB17D30D5091000AC774E /* Products */,
+				D70F14E930DA4E09003BD118 /* FolderDiff */,
+				D70F14E830DA4E09003BD118 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		D71BB17D30D5091000AC774E /* Products */ = {
+		D70F14E830DA4E09003BD118 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				D71BB17C30D5091000AC774E /* FolderDiff */,
+				D70F14E730DA4E09003BD118 /* FolderDiff */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		D71BB17E30D5091000AC774E /* FolderDiff */ = {
+		D70F14E930DA4E09003BD118 /* FolderDiff */ = {
 			isa = PBXGroup;
 			children = (
-				D71BB17F30D5091000AC774E /* main.cpp */,
-				D71BB18630D509D500AC774E /* Blocks.cpp */,
-				D71BB18730D509D500AC774E /* Blocks.hpp */,
+				D70F14EA30DA4E09003BD118 /* main.cpp */,
+				D70F14F130DA5593003BD118 /* Blocks.cpp */,
+				D70F14F230DA5593003BD118 /* Blocks.hpp */,
 			);
 			path = FolderDiff;
 			sourceTree = "<group>";
@@ -70,13 +70,13 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D71BB17B30D5091000AC774E /* FolderDiff */ = {
+		D70F14E630DA4E09003BD118 /* FolderDiff */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D71BB18330D5091000AC774E /* Build configuration list for PBXNativeTarget "FolderDiff" */;
+			buildConfigurationList = D70F14EE30DA4E09003BD118 /* Build configuration list for PBXNativeTarget "FolderDiff" */;
 			buildPhases = (
-				D71BB17830D5091000AC774E /* Sources */,
-				D71BB17930D5091000AC774E /* Frameworks */,
-				D71BB17A30D5091000AC774E /* CopyFiles */,
+				D70F14E330DA4E09003BD118 /* Sources */,
+				D70F14E430DA4E09003BD118 /* Frameworks */,
+				D70F14E530DA4E09003BD118 /* CopyFiles */,
 			);
 			buildRules = (
 			);
@@ -84,24 +84,24 @@
 			);
 			name = FolderDiff;
 			productName = FolderDiff;
-			productReference = D71BB17C30D5091000AC774E /* FolderDiff */;
+			productReference = D70F14E730DA4E09003BD118 /* FolderDiff */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		D71BB17430D5091000AC774E /* Project object */ = {
+		D70F14DF30DA4E09003BD118 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1520;
 				TargetAttributes = {
-					D71BB17B30D5091000AC774E = {
+					D70F14E630DA4E09003BD118 = {
 						CreatedOnToolsVersion = 15.2;
 					};
 				};
 			};
-			buildConfigurationList = D71BB17730D5091000AC774E /* Build configuration list for PBXProject "FolderDiff" */;
+			buildConfigurationList = D70F14E230DA4E09003BD118 /* Build configuration list for PBXProject "FolderDiff" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -109,30 +109,30 @@
 				en,
 				Base,
 			);
-			mainGroup = D71BB17330D5090F00AC774E;
-			productRefGroup = D71BB17D30D5091000AC774E /* Products */;
+			mainGroup = D70F14DE30DA4E08003BD118;
+			productRefGroup = D70F14E830DA4E09003BD118 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D71BB17B30D5091000AC774E /* FolderDiff */,
+				D70F14E630DA4E09003BD118 /* FolderDiff */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
-		D71BB17830D5091000AC774E /* Sources */ = {
+		D70F14E330DA4E09003BD118 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D71BB18030D5091000AC774E /* main.cpp in Sources */,
-				D71BB18830D509D500AC774E /* Blocks.cpp in Sources */,
+				D70F14EB30DA4E09003BD118 /* main.cpp in Sources */,
+				D70F14F330DA5593003BD118 /* Blocks.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		D71BB18130D5091000AC774E /* Debug */ = {
+		D70F14EC30DA4E09003BD118 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -193,7 +193,7 @@
 			};
 			name = Debug;
 		};
-		D71BB18230D5091000AC774E /* Release */ = {
+		D70F14ED30DA4E09003BD118 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -247,7 +247,7 @@
 			};
 			name = Release;
 		};
-		D71BB18430D5091000AC774E /* Debug */ = {
+		D70F14EF30DA4E09003BD118 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -255,7 +255,7 @@
 			};
 			name = Debug;
 		};
-		D71BB18530D5091000AC774E /* Release */ = {
+		D70F14F030DA4E09003BD118 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -266,25 +266,25 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		D71BB17730D5091000AC774E /* Build configuration list for PBXProject "FolderDiff" */ = {
+		D70F14E230DA4E09003BD118 /* Build configuration list for PBXProject "FolderDiff" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D71BB18130D5091000AC774E /* Debug */,
-				D71BB18230D5091000AC774E /* Release */,
+				D70F14EC30DA4E09003BD118 /* Debug */,
+				D70F14ED30DA4E09003BD118 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D71BB18330D5091000AC774E /* Build configuration list for PBXNativeTarget "FolderDiff" */ = {
+		D70F14EE30DA4E09003BD118 /* Build configuration list for PBXNativeTarget "FolderDiff" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D71BB18430D5091000AC774E /* Debug */,
-				D71BB18530D5091000AC774E /* Release */,
+				D70F14EF30DA4E09003BD118 /* Debug */,
+				D70F14F030DA4E09003BD118 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = D71BB17430D5091000AC774E /* Project object */;
+	rootObject = D70F14DF30DA4E09003BD118 /* Project object */;
 }
