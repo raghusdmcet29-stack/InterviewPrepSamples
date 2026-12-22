@@ -5,67 +5,53 @@
 //  Created by Anussha on 22/12/26.
 //
 
+#include <filesystem>
 #include <iostream>
-#include <fstream>
 #include "Blocks.hpp"
-
 
 int main(int argc, char* argv[]) {
     if (argc < 3) {
-        std::cout << "usage: FolderDiff <old file> <new file>\n";
+        std::cout << "usage: FolderDiff <old folder> <new folder>\n";
         return 1;
     }
 
-    std::ifstream oldFile(argv[1], std::ios::binary);
-    if (!oldFile) {
-        std::cout << "cannot read " << argv[1] << "\n";
-        return 1;
-    }
-    
-    std::ifstream newFile(argv[2], std::ios::binary);
-    if (!newFile) {
-        std::cout << "cannot read " << argv[2] << "\n";
-        return 1;
-    }
-    
-    std::cout << "both files opened\n";
-    
-    char oldBuf[kBlockSize];
-    char newBuf[kBlockSize];
-    int block = 0;
-    
-    while (true) {
-        // Read the next block from each file.
-        oldFile.read(oldBuf, kBlockSize);
-        std::streamsize oldGot = oldFile.gcount();
-        newFile.read(newBuf, kBlockSize);
-        std::streamsize newGot = newFile.gcount();
-        
-        // Both files ended, so we're done.
-        if (oldGot == 0 && newGot == 0) {
-            break;
+    // Pass 1: files in the old folder.
+    for (const auto& entry : std::filesystem::directory_iterator(argv[1])) {
+        if (!entry.is_regular_file()) {
+            continue;
         }
-        
-        block++;
-        
-        bool changed = true;
 
-        // Only blocks that read the same number of bytes can match.
-        if (oldGot == newGot && oldGot > 0) {
-            int size = static_cast<int>(oldGot);
+        std::string name = entry.path().filename().string();
+        std::filesystem::path other = std::filesystem::path(argv[2]) / entry.path().filename();
 
-            // Different fingerprints: the block changed, so changed stays true.
-            // Matching fingerprints: confirm with a byte-by-byte check.
-            if (fingerprint(oldBuf, size) == fingerprint(newBuf, size)) {
-                changed = !sameBytes(oldBuf, newBuf, size);
+        if (std::filesystem::exists(other)) {
+            // Different sizes: changed, no need to read the contents.
+            if (std::filesystem::file_size(entry.path()) != std::filesystem::file_size(other)) {
+                std::cout << "changed: " << name << "\n";
+            } else if (sameContents(entry.path().string(), other.string())) {
+                // Same size and same bytes.
+                std::cout << "same: " << name << "\n";
+            } else {
+                // Same size but different bytes.
+                std::cout << "changed: " << name << "\n";
             }
-        }
-
-        if (changed) {
-            std::cout << "block " << block << " changed\n";
+        } else {
+            std::cout << "removed: " << name << "\n";
         }
     }
-    std::cout << "compared " << block << " blocks\n";
-    
+
+    // Pass 2: files in the new folder that are missing from the old folder.
+    for (const auto& entry : std::filesystem::directory_iterator(argv[2])) {
+        if (!entry.is_regular_file()) {
+            continue;
+        }
+
+        std::string name = entry.path().filename().string();
+        std::filesystem::path other = std::filesystem::path(argv[1]) / entry.path().filename();
+
+        if (!std::filesystem::exists(other)) {
+            std::cout << "added: " << name << "\n";
+        }
+    }
     return 0;
 }
