@@ -28,6 +28,9 @@
 		D70F14EA30DA4E09003BD118 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
 		D70F14F130DA5593003BD118 /* Blocks.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Blocks.cpp; sourceTree = "<group>"; };
 		D70F14F230DA5593003BD118 /* Blocks.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Blocks.hpp; sourceTree = "<group>"; };
+		D718E14230DBBF810026A307 /* DirectoryEnumerator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DirectoryEnumerator.h; sourceTree = "<group>"; };
+		D718E14330DBC7750026A307 /* FileMatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FileMatcher.h; sourceTree = "<group>"; };
+		D718E14430DBCBE50026A307 /* FileCompare.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = FileCompare.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -63,6 +66,9 @@
 				D70F14EA30DA4E09003BD118 /* main.cpp */,
 				D70F14F130DA5593003BD118 /* Blocks.cpp */,
 				D70F14F230DA5593003BD118 /* Blocks.hpp */,
+				D718E14230DBBF810026A307 /* DirectoryEnumerator.h */,
+				D718E14330DBC7750026A307 /* FileMatcher.h */,
+				D718E14430DBCBE50026A307 /* FileCompare.h */,
 			);
 			path = FolderDiff;
 			sourceTree = "<group>";

@@ -8,50 +8,42 @@
 #include <filesystem>
 #include <iostream>
 #include "Blocks.hpp"
+#include "DirectoryEnumerator.h"
+#include "FileMatcher.h"
+#include "FileCompare.h"
 
 int main(int argc, char* argv[]) {
+    
     if (argc < 3) {
-        std::cout << "usage: FolderDiff <old folder> <new folder>\n";
+        std::cout << "usage: FolderDiff <first folder> <second folder>\n";
         return 1;
     }
+    
+    std::vector<std::string> firstFiles  = enumerateFiles(argv[1]);
+    std::vector<std::string> secondFiles = enumerateFiles(argv[2]);
+    
+    std::cout << "first folder: "  << firstFiles.size()  << " files\n";
+    std::cout << "second folder: " << secondFiles.size() << " files\n";
+    
+    MatchResult m = matchFiles(firstFiles, secondFiles);
+    std::cout << "in both: "     << m.inBoth.size()     << "\n";
+    std::cout << "only first: "   << m.onlyFirst.size()  << "\n";
+    std::cout << "only second: "  << m.onlySecond.size() << "\n";
+    
+    fs::path firstRoot(argv[1]);
+    fs::path secondRoot(argv[2]);
 
-    // Pass 1: files in the old folder.
-    for (const auto& entry : std::filesystem::directory_iterator(argv[1])) {
-        if (!entry.is_regular_file()) {
-            continue;
-        }
-
-        std::string name = entry.path().filename().string();
-        std::filesystem::path other = std::filesystem::path(argv[2]) / entry.path().filename();
-
-        if (std::filesystem::exists(other)) {
-            // Different sizes: changed, no need to read the contents.
-            if (std::filesystem::file_size(entry.path()) != std::filesystem::file_size(other)) {
-                std::cout << "changed: " << name << "\n";
-            } else if (sameContents(entry.path().string(), other.string())) {
-                // Same size and same bytes.
-                std::cout << "same: " << name << "\n";
-            } else {
-                // Same size but different bytes.
-                std::cout << "changed: " << name << "\n";
-            }
-        } else {
-            std::cout << "removed: " << name << "\n";
+    std::vector<std::string> changed;
+    for (const auto& rel : m.inBoth) {
+        if (!sameContents(firstRoot / rel, secondRoot / rel)) {
+            changed.push_back(rel);
         }
     }
 
-    // Pass 2: files in the new folder that are missing from the old folder.
-    for (const auto& entry : std::filesystem::directory_iterator(argv[2])) {
-        if (!entry.is_regular_file()) {
-            continue;
-        }
-
-        std::string name = entry.path().filename().string();
-        std::filesystem::path other = std::filesystem::path(argv[1]) / entry.path().filename();
-
-        if (!std::filesystem::exists(other)) {
-            std::cout << "added: " << name << "\n";
-        }
+    std::cout << "changed: " << changed.size() << "\n";
+    for (const auto& rel : changed) {
+        std::cout << "  " << (secondRoot / rel).string() << "\n";
     }
+    
     return 0;
 }
