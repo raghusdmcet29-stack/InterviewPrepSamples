@@ -34,14 +34,19 @@ int main(int argc, char* argv[]) {
     fs::path secondRoot(argv[2]);
 
     std::vector<std::string> changed;
+    std::vector<std::string> unreadable;
     for (const auto& rel : m.inBoth) {
-        if (!sameContents(firstRoot / rel, secondRoot / rel)) {
-            changed.push_back(rel);
-        }
+        CompareResult r = compareContents(firstRoot / rel, secondRoot / rel);
+        if (r == CompareResult::Different) changed.push_back(rel);
+        else if (r == CompareResult::Error) unreadable.push_back(rel);
     }
 
     std::cout << "changed: " << changed.size() << "\n";
     for (const auto& rel : changed) {
+        std::cout << "  " << (secondRoot / rel).string() << "\n";
+    }
+    std::cout << "cannot read: " << unreadable.size() << "\n";
+    for (const auto& rel : unreadable) {
         std::cout << "  " << (secondRoot / rel).string() << "\n";
     }
     
