@@ -11,6 +11,7 @@
 #include "DirectoryEnumerator.h"
 #include "FileMatcher.h"
 #include "FileCompare.h"
+#include "CopyFile.h"
 
 int main(int argc, char* argv[]) {
     
@@ -48,6 +49,18 @@ int main(int argc, char* argv[]) {
     std::cout << "cannot read: " << unreadable.size() << "\n";
     for (const auto& rel : unreadable) {
         std::cout << "  " << (secondRoot / rel).string() << "\n";
+    }
+    
+    std::cout << "copying only in first to second: " << m.onlyFirst.size() << "\n";
+    for (const auto& rel : m.onlyFirst) {
+        bool ok = copyWholeFile(firstRoot / rel, secondRoot / rel);
+        std::cout << "  " << (ok ? "copied " : "failed ") << (firstRoot / rel).string() << "\n";
+    }
+
+    std::cout << "copying only in second to first: " << m.onlySecond.size() << "\n";
+    for (const auto& rel : m.onlySecond) {
+        bool ok = copyWholeFile(secondRoot / rel, firstRoot / rel);
+        std::cout << "  " << (ok ? "copied " : "failed ") << (secondRoot / rel).string() << "\n";
     }
     
     return 0;
